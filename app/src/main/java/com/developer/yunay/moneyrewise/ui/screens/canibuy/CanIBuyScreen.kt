@@ -1,0 +1,137 @@
+package com.developer.yunay.moneyrewise.ui.screens.canibuy
+
+import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
+import com.developer.yunay.moneyrewise.ui.preview.PhonePreview
+import androidx.compose.ui.text.style.TextAlign
+import com.developer.yunay.moneyrewise.ui.theme.WaitAmber
+import com.developer.yunay.moneyrewise.ui.theme.SafeGreen
+import com.developer.yunay.moneyrewise.ui.theme.AccentOrange
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.developer.yunay.moneyrewise.ui.components.ErrorToast
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.developer.yunay.moneyrewise.ui.components.AppCard
+import com.developer.yunay.moneyrewise.ui.components.FormScreenLayout
+import com.developer.yunay.moneyrewise.ui.components.LabeledTextField
+import com.developer.yunay.moneyrewise.ui.components.PrimaryButton
+import com.developer.yunay.moneyrewise.ui.components.ScreenHeader
+import com.developer.yunay.moneyrewise.ui.theme.DangerContainer
+import com.developer.yunay.moneyrewise.ui.theme.DangerRed
+import com.developer.yunay.moneyrewise.ui.theme.InsightImpact
+import com.developer.yunay.moneyrewise.ui.theme.SuccessContainer
+import com.developer.yunay.moneyrewise.ui.theme.SuccessGreen
+import com.developer.yunay.moneyrewise.ui.theme.TextPrimary
+import com.developer.yunay.moneyrewise.ui.theme.TextSecondary
+import com.developer.yunay.moneyrewise.ui.theme.WarningAmber
+import com.developer.yunay.moneyrewise.ui.theme.WarningContainer
+import com.developer.yunay.moneyrewise.util.toRupees
+
+/** Figma "13 Can I Buy" (input) and "13 Can I Buy2" (result). */
+@Composable
+fun CanIBuyScreen(onBack: () -> Unit, viewModel: CanIBuyViewModel = viewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    ErrorToast(state.error, viewModel::errorShown)
+    CanIBuyContent(state, viewModel::onItemName, viewModel::onItemCost, viewModel::check, onBack)
+}
+
+/** What the Can I Buy screen draws for a given [state]; used by the screen and its previews. */
+@Composable
+fun CanIBuyContent(
+    state: CanIBuyUiState,
+    onItemName: (String) -> Unit,
+    onItemCost: (String) -> Unit,
+    onCheck: () -> Unit,
+    onBack: () -> Unit,
+) {
+    FormScreenLayout(
+        horizontalPadding = 20.dp,
+        bottomAction = { PrimaryButton(text = "Check Status", enabled = state.canCheck, onClick = onCheck, fontSize = 16.sp) }
+    ) {
+        ScreenHeader(
+            title = "I buy this?",
+            subtitle = "We'll check the purchase against your real commitments.",
+            onBack = onBack,
+            titleAlign = TextAlign.End,
+            subtitleAlign = if (state.result == null) TextAlign.End else TextAlign.Start,
+        )
+        Spacer(Modifier.height(4.dp))
+        // Orange values while typing (13 Can I Buy), dark once the status is shown (13 Can I Buy2).
+        val valueColor = if (state.result == null) AccentOrange else TextPrimary
+        LabeledTextField(label = "Item Name", value = state.itemName, onValueChange = onItemName, placeholder = "Headphones", valueColor = valueColor)
+        LabeledTextField(
+            label = "Item Cost",
+            value = state.itemCost,
+            onValueChange = onItemCost,
+            placeholder = "₹12,000",
+            prefix = "₹",
+            keyboardType = KeyboardType.Number,
+            valueColor = valueColor,
+            groupDigits = true,
+        )
+        AnimatedVisibility(visible = state.result != null, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
+            state.result?.let { result ->
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Your Purchase Status :", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    AppCard(Modifier.fillMaxWidth()) {
+                        Text("Safe to spend", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                        Spacer(Modifier.height(8.dp))
+                        Text(result.safeToSpend.toRupees(), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = SafeGreen)
+                        Spacer(Modifier.height(8.dp))
+                        Text("After purchase: ${result.afterPurchase.toRupees()}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary)
+                    }
+                    val (title, message, color, _) = verdictCopy(result)
+                    AppCard(Modifier.fillMaxWidth(), cornerRadius = 18.dp) {
+                        Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = color)
+                        Spacer(Modifier.height(8.dp))
+                        Text(message, fontSize = 13.sp, color = TextPrimary)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private data class VerdictCopy(val title: String, val message: String, val color: Color, val container: Color)
+
+private fun verdictCopy(r: PurchaseResult) = when (r.verdict) {
+    PurchaseVerdict.GO_AHEAD -> VerdictCopy("Go ahead", "You can buy it and still cover bills of ${r.upcomingBills.toRupees()}.", SafeGreen, SuccessContainer)
+    PurchaseVerdict.WAIT -> VerdictCopy("Wait a little", "You can buy it, but bills of ${r.upcomingBills.toRupees()} are still coming.", WaitAmber, WarningContainer)
+    PurchaseVerdict.NOT_NOW -> VerdictCopy("Not right now", "This is more than you can safely spend this month.", InsightImpact, DangerContainer)
+}
+
+@PhonePreview
+@Composable
+private fun CanIBuyInputPreview() = PreviewTheme {
+    CanIBuyContent(CanIBuyUiState(itemName = "Headphones", itemCost = "12000"), {}, {}, {}, {})
+}
+
+@PhonePreview
+@Composable
+private fun CanIBuyResultPreview() = PreviewTheme {
+    CanIBuyContent(
+        CanIBuyUiState(
+            itemName = "Headphones",
+            itemCost = "12000",
+            result = PurchaseResult(safeToSpend = 18_450, afterPurchase = 6_450, upcomingBills = 27_899, verdict = PurchaseVerdict.WAIT),
+        ),
+        {}, {}, {}, {},
+    )
+}

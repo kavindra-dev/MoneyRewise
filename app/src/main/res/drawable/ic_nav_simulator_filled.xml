@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Filled version of the Figma "simulator" tab icon, shown when the tab is selected. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <group android:pivotX="12" android:pivotY="12" android:scaleX="0.8" android:scaleY="0.8">
+    <path android:fillColor="#FF1E3A8A" android:pathData="M3,4.8h18a1.2,1.2 0,0 1,0,2.4H3a1.2,1.2 0,0 1,0,-2.4ZM3,10.8h18a1.2,1.2 0,0 1,0,2.4H3a1.2,1.2 0,0 1,0,-2.4ZM3,16.8h18a1.2,1.2 0,0 1,0,2.4H3a1.2,1.2 0,0 1,0,-2.4Z"/>
+    <path android:fillColor="#FF1E3A8A" android:pathData="M15,3.6a2.4,2.4 0,1 1,0,4.8a2.4,2.4 0,1 1,0,-4.8ZM8,9.6a2.4,2.4 0,1 1,0,4.8a2.4,2.4 0,1 1,0,-4.8ZM14,15.6a2.4,2.4 0,1 1,0,4.8a2.4,2.4 0,1 1,0,-4.8Z"/>
+    </group>
+</vector>
