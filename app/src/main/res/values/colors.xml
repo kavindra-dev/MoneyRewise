@@ -7,4 +7,6 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- Same as BrandOrange in ui/theme/Color.kt; used by the app icon background. -->
+    <color name="brand_orange">#FFC34D16</color>
 </resources>
