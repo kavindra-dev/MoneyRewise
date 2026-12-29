@@ -1,5 +1,7 @@
 package com.developer.yunay.moneyrewise.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.developer.yunay.moneyrewise.R
 import androidx.compose.material3.Surface
 import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
 import com.developer.yunay.moneyrewise.ui.preview.ComponentPreview
@@ -32,9 +34,9 @@ fun AppDatePickerDialog(
                     onDateSelected(date.format(DateTimeFormatter.ofPattern(pattern)))
                 }
                 onDismiss()
-            }) { Text("OK") }
+            }) { Text(stringResource(R.string.action_ok)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     ) {
         DatePicker(state = state)
     }

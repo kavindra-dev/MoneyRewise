@@ -1,5 +1,8 @@
 package com.developer.yunay.moneyrewise.ui.screens.spending
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.developer.yunay.moneyrewise.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -67,17 +70,17 @@ fun SpendingDetailContent(
     Box(Modifier.fillMaxSize()) {
         FormScreenLayout(spacing = 12.dp) {
             ScreenHeader(
-                title = category?.name ?: "Spending",
-                subtitle = "Everything you spent on this in the current month.",
+                title = category?.name ?: stringResource(R.string.tab_spending),
+                subtitle = stringResource(R.string.spending_detail_subtitle),
                 onBack = onBack,
             )
             Spacer(Modifier.height(8.dp))
             if (category == null) {
-                if (!isLoading) Text("No spending here this month.", fontSize = 14.sp, color = TextSecondary)
+                if (!isLoading) Text(stringResource(R.string.spending_detail_empty), fontSize = 14.sp, color = TextSecondary)
                 return@FormScreenLayout
             }
             AppCard(Modifier.fillMaxWidth()) {
-                Text("Spent this month", fontSize = 14.sp, color = TextSecondary)
+                Text(stringResource(R.string.spent_this_month), fontSize = 14.sp, color = TextSecondary)
                 Spacer(Modifier.height(6.dp))
                 Text(category.amount.toRupees(), fontSize = 27.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
                 Spacer(Modifier.height(8.dp))
@@ -88,13 +91,13 @@ fun SpendingDetailContent(
                 }
             }
             Spacer(Modifier.height(4.dp))
-            Text("Items", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Text(stringResource(R.string.spending_items), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
             category.spends.forEach { s -> SpendItemRow(s, onClick = { onOpenSpend(s.id) }) }
             Spacer(Modifier.height(80.dp))
         }
         AddFab(
             onClick = onAddSpend,
-            contentDescription = "Add new spending",
+            contentDescription = stringResource(R.string.spending_add),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .navigationBarsPadding()
@@ -118,14 +121,16 @@ private fun SpendItemRow(spend: Spend, onClick: () -> Unit) {
 }
 
 /** "↑ ₹500 more than usual" etc., in the Spending tab's trend colours. */
+@Composable
 internal fun trendText(c: SpendCategory): Pair<String, Color> = when {
-    c.trendLabel.equals("New", ignoreCase = true) -> "New this month" to TrendNormal
-    c.trend == SpendTrend.UP -> "↑ ${c.delta.toRupees()} more than usual" to TrendUp
-    c.trend == SpendTrend.DOWN -> "↓ ${c.delta.toRupees()} less than usual" to TrendDown
-    else -> "→ Normal" to TrendNormal
+    c.trendLabel.equals("New", ignoreCase = true) -> stringResource(R.string.trend_new_this_month) to TrendNormal
+    c.trend == SpendTrend.UP -> stringResource(R.string.trend_more_than_usual, c.delta.toRupees()) to TrendUp
+    c.trend == SpendTrend.DOWN -> stringResource(R.string.trend_less_than_usual, c.delta.toRupees()) to TrendDown
+    else -> stringResource(R.string.trend_normal) to TrendNormal
 }
 
-internal fun itemCount(n: Int) = if (n == 1) "1 item" else "$n items"
+@Composable
+internal fun itemCount(n: Int) = pluralStringResource(R.plurals.item_count, n, n)
 
 @PhonePreview
 @Composable

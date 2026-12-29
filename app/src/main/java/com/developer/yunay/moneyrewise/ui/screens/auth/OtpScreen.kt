@@ -1,5 +1,9 @@
 package com.developer.yunay.moneyrewise.ui.screens.auth
 
+import androidx.compose.ui.res.stringResource
+import com.developer.yunay.moneyrewise.R
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.padding
 import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
 import com.developer.yunay.moneyrewise.ui.preview.PhonePreview
 import com.developer.yunay.moneyrewise.ui.theme.AccentOrange
@@ -55,26 +59,33 @@ fun OtpScreen(onBack: () -> Unit, onVerified: (NextStep) -> Unit, viewModel: Otp
         onCodeChange = viewModel::onCodeChange,
         onVerify = { viewModel.verify(onVerified) },
         onResend = viewModel::resend,
+        onChangeNumber = onBack,
     )
 }
 
 /** What the OTP screen draws for a given [state]; used by the screen and its previews. */
 @Composable
-fun OtpContent(state: OtpUiState, onCodeChange: (String) -> Unit, onVerify: () -> Unit, onResend: () -> Unit) {
+fun OtpContent(
+    state: OtpUiState,
+    onCodeChange: (String) -> Unit,
+    onVerify: () -> Unit,
+    onResend: () -> Unit,
+    onChangeNumber: () -> Unit = {},
+) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
 
     FormScreenLayout(
         bottomAction = {
-            PrimaryButton(text = "Verify", enabled = state.isComplete && !state.isBusy, onClick = onVerify)
+            PrimaryButton(text = stringResource(R.string.action_verify), enabled = state.isComplete && !state.isBusy, onClick = onVerify)
         }
     ) {
         // 04 OTP: brand mark top-left (Back is the system back gesture / button).
         BrandMark()
         Spacer(Modifier.height(24.dp))
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Enter verification code", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-            Text("We sent a 6-digit code to ${state.phone.ifBlank { "+91 98765 43210" }}", fontSize = 15.sp, color = TextSecondary)
+            Text(stringResource(R.string.otp_title), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Text(stringResource(R.string.otp_sent_to, state.phone), fontSize = 15.sp, color = TextSecondary)
         }
         Spacer(Modifier.height(80.dp))
         // One hidden text field drives the six visible digit boxes.
@@ -103,21 +114,33 @@ fun OtpContent(state: OtpUiState, onCodeChange: (String) -> Unit, onVerify: () -
             }
         )
         Text(
-            text = if (state.canResend) "Resend code" else "Resend code in ${state.secondsLeft}s",
+            text = if (state.canResend) stringResource(R.string.otp_resend) else stringResource(R.string.otp_resend_in, state.secondsLeft),
             fontSize = 14.sp,
             fontWeight = if (state.canResend) FontWeight.Bold else FontWeight.Normal,
             color = if (state.canResend) PrimaryNavy else TextSecondary,
             modifier = Modifier.clickable(enabled = state.canResend) { onResend() }
         )
+        ChangeNumberLink(onChangeNumber)
         // Normally the code comes as a notification. If notifications are off, show it here instead.
         state.codeHint?.let { code ->
             Text(
-                "Notifications are off, so here is your code: $code",
+                stringResource(R.string.otp_code_hint, code),
                 fontSize = 13.sp,
                 color = TextSecondary,
             )
         }
     }
+}
+
+@Composable
+private fun ChangeNumberLink(onClick: () -> Unit) {
+    Text(
+        stringResource(R.string.otp_change_number),
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Bold,
+        color = PrimaryNavy,
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick).padding(vertical = 6.dp),
+    )
 }
 
 @PhonePreview

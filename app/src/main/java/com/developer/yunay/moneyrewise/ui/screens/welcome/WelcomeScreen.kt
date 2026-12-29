@@ -1,5 +1,7 @@
 package com.developer.yunay.moneyrewise.ui.screens.welcome
 
+import androidx.compose.ui.res.stringResource
+import com.developer.yunay.moneyrewise.ui.components.LanguageButton
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -32,11 +34,7 @@ import com.developer.yunay.moneyrewise.ui.components.PrimaryButton
 import com.developer.yunay.moneyrewise.ui.components.ScreenBackground
 import com.developer.yunay.moneyrewise.ui.theme.MoneyRewiseTheme
 
-private val benefits = listOf(
-    "See where your money goes.",
-    "what may go wrong.",
-    "And, what to do next.",
-)
+private val benefits = listOf(R.string.welcome_benefit_1, R.string.welcome_benefit_2, R.string.welcome_benefit_3)
 
 /** Figma "02 Welcome". Static content, so no ViewModel is needed. */
 @Composable
@@ -51,27 +49,31 @@ fun WelcomeScreen(onStart: () -> Unit) {
         ) {
             Spacer(Modifier.height(24.dp))
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                BrandMark()
-                Text("Understand your money.", style = MaterialTheme.typography.headlineSmall, color = TextPrimary)
-                Text("Make better decisions with simple, actionable guidance.", style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    BrandMark()
+                    Spacer(Modifier.weight(1f))
+                    LanguageButton()
+                }
+                Text(stringResource(R.string.welcome_title), style = MaterialTheme.typography.headlineSmall, color = TextPrimary)
+                Text(stringResource(R.string.welcome_subtitle), style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
             }
             Spacer(Modifier.height(46.dp))
             AppCard(Modifier.fillMaxWidth()) {
-                Text("Your financial coach,\nin your pocket.", style = MaterialTheme.typography.headlineSmall, color = TextPrimary)
+                Text(stringResource(R.string.welcome_card_title), style = MaterialTheme.typography.headlineSmall, color = TextPrimary)
                 Spacer(Modifier.height(16.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     benefits.forEach { benefit ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Image(painterResource(R.drawable.ic_bullet_dot), contentDescription = null, modifier = Modifier.size(8.dp))
                             Spacer(Modifier.width(10.dp))
-                            Text(benefit, style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+                            Text(stringResource(benefit), style = MaterialTheme.typography.titleSmall, color = TextPrimary)
                         }
                     }
                 }
             }
             Spacer(Modifier.weight(1f))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                PrimaryButton(text = "Let’s Start", onClick = onStart, showArrow = true, fontSize = 16.sp, height = 51.dp, modifier = Modifier.width(220.dp))
+                PrimaryButton(text = stringResource(R.string.welcome_start), onClick = onStart, showArrow = true, fontSize = 16.sp, height = 51.dp, modifier = Modifier.width(220.dp))
             }
             Spacer(Modifier.height(48.dp))
         }

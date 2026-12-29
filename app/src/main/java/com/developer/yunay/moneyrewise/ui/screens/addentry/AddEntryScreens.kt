@@ -1,5 +1,8 @@
 package com.developer.yunay.moneyrewise.ui.screens.addentry
 
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
+import androidx.compose.ui.platform.LocalContext
 import com.developer.yunay.moneyrewise.data.model.GoalType
 import com.developer.yunay.moneyrewise.data.model.EntryType
 import com.developer.yunay.moneyrewise.ui.components.DropdownField
@@ -42,56 +45,56 @@ import com.developer.yunay.moneyrewise.ui.theme.TextSecondary
 
 /** Texts and styling that differ between the three "Add new …" screens. */
 data class EntryFormSpec(
-    val title: String,
-    val subtitle: String,
-    val dateLabel: String,
-    val nameLabel: String,
-    val namePlaceholder: String,
+    @StringRes val title: Int,
+    @StringRes val subtitle: Int,
+    @StringRes val dateLabel: Int,
+    @StringRes val nameLabel: Int,
+    @StringRes val namePlaceholder: Int,
     val dateFirst: Boolean,
     val fieldStyle: FieldStyle = FieldStyle.Card,
     val spacing: Dp = 16.dp,
     val titleSize: TextUnit = 23.sp,
     /** Label of the dropdown at the top, on screens that have one. */
-    val typeLabel: String = "",
+    @StringRes val typeLabel: Int = R.string.field_select,
 )
 
 /** Figma "AddNewBill". */
 val AddBillSpec = EntryFormSpec(
-    title = "Add New Upcoming Bill",
-    subtitle = "Money you need to keep aside before your next salary.",
-    dateLabel = "Select Date",
-    nameLabel = "Bill Name",
-    namePlaceholder = "Electricity Bill",
+    title = R.string.add_bill_title,
+    subtitle = R.string.add_bill_subtitle,
+    dateLabel = R.string.field_date,
+    nameLabel = R.string.field_bill_name,
+    namePlaceholder = R.string.field_bill_name_placeholder,
     dateFirst = true,
     spacing = 4.dp,
 )
 
 /** Figma "AddNewSpend". */
 val AddSpendSpec = EntryFormSpec(
-    title = "Add New Spending",
-    subtitle = "Money you need to keep aside before your next salary.",
-    dateLabel = "Select Date",
-    nameLabel = "Spend for",
-    namePlaceholder = "Electricity Bill",
+    title = R.string.add_spend_title,
+    subtitle = R.string.add_spend_subtitle,
+    dateLabel = R.string.field_date,
+    nameLabel = R.string.field_spend_for,
+    namePlaceholder = R.string.field_spend_for_placeholder,
     dateFirst = true,
     fieldStyle = FieldStyle.CardLarge,
     spacing = 10.dp,
     titleSize = 24.sp,
-    typeLabel = "Select Spending Type",
+    typeLabel = R.string.field_spend_type,
 )
 
 /** Figma "AddNewGoal". */
 val AddGoalSpec = EntryFormSpec(
-    title = "Add New Goal",
-    subtitle = "This will help you to start saving for your next upcoming goals",
-    dateLabel = "End Date of Goal",
-    nameLabel = "Goal Name",
-    namePlaceholder = "Trip to GOA",
+    title = R.string.add_goal_title,
+    subtitle = R.string.add_goal_subtitle,
+    dateLabel = R.string.field_goal_end_date,
+    nameLabel = R.string.field_goal_name,
+    namePlaceholder = R.string.field_goal_name_placeholder,
     dateFirst = false,
     fieldStyle = FieldStyle.CardMedium,
     spacing = 10.dp,
     titleSize = 24.sp,
-    typeLabel = "Select your Goal",
+    typeLabel = R.string.field_goal_type,
 )
 
 @Composable
@@ -136,6 +139,7 @@ fun EntryFormContent(
     onType: (EntryType) -> Unit = {},
     onNotes: (String) -> Unit = {},
 ) {
+    val context = LocalContext.current
     var picker by remember { mutableStateOf(false) }
     // Closed until the user taps it
     var typeMenu by remember { mutableStateOf(false) }
@@ -144,19 +148,19 @@ fun EntryFormContent(
         spacing = spec.spacing,
         bottomPadding = 96.dp,
         bottomAction = {
-            PrimaryButton(text = "Save", enabled = state.isValid, onClick = onSave)
+            PrimaryButton(text = stringResource(R.string.action_save), enabled = state.isValid, onClick = onSave)
         }
     ) {
-        ScreenHeader(title = spec.title, subtitle = spec.subtitle, onBack = onBack, titleSize = spec.titleSize, titleAlign = TextAlign.End, gap = 19.dp)
+        ScreenHeader(title = stringResource(spec.title), subtitle = stringResource(spec.subtitle), onBack = onBack, titleSize = spec.titleSize, titleAlign = TextAlign.End, gap = 19.dp)
         // Figma: ~26 from the subtitle to the first card (an empty Spacer would add a second gap)
         if (spec.spacing < 8.dp) Spacer(Modifier.height(16.dp - spec.spacing * 2))
         // Add New Spending: choose Essentials / Spending / Others before anything else
         if (state.needsType) {
             DropdownField(
-                label = spec.typeLabel,
+                label = stringResource(spec.typeLabel),
                 selected = state.type,
                 options = state.typeOptions,
-                optionLabel = { it.label },
+                optionLabel = { context.getString(it.label) },
                 onSelect = onType,
                 expanded = typeMenu,
                 onExpandedChange = { typeMenu = it },
@@ -166,20 +170,20 @@ fun EntryFormContent(
         }
         val dateField: @Composable () -> Unit = {
             LabeledTextField(
-                label = spec.dateLabel,
+                label = stringResource(spec.dateLabel),
                 value = state.date,
                 onValueChange = {},
-                placeholder = "DD/MM/YYYY",
+                placeholder = stringResource(R.string.date_placeholder),
                 style = spec.fieldStyle,
                 onClick = { picker = true },
             )
         }
         val nameField: @Composable () -> Unit = {
-            LabeledTextField(label = spec.nameLabel, value = state.name, onValueChange = onName, placeholder = spec.namePlaceholder, style = spec.fieldStyle)
+            LabeledTextField(label = stringResource(spec.nameLabel), value = state.name, onValueChange = onName, placeholder = stringResource(spec.namePlaceholder), style = spec.fieldStyle)
         }
         if (spec.dateFirst) { dateField(); nameField() } else { nameField(); dateField() }
         LabeledTextField(
-            label = "Amount",
+            label = stringResource(R.string.field_amount),
             value = state.amount,
             onValueChange = onAmount,
             placeholder = "₹ 1000",
@@ -191,10 +195,10 @@ fun EntryFormContent(
         // Add New Spending and Add New Goal: optional free-text notes (Figma "notes", 150 tall)
         if (state.needsType) {
             LabeledTextField(
-                label = "Notes",
+                label = stringResource(R.string.field_notes),
                 value = state.notes,
                 onValueChange = onNotes,
-                placeholder = "Add your detail expense notes here.",
+                placeholder = stringResource(R.string.field_notes_placeholder),
                 style = FieldStyle.CardLarge,
                 singleLine = false,
                 minHeight = 150.dp,

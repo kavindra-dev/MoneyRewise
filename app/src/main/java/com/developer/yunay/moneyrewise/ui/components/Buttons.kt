@@ -1,5 +1,9 @@
 package com.developer.yunay.moneyrewise.ui.components
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.draw.clip
@@ -100,6 +104,7 @@ fun SecondaryTextButton(text: String, onClick: () -> Unit, modifier: Modifier = 
  */
 @Composable
 fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -109,16 +114,16 @@ fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         Image(
             painterResource(R.drawable.img_back_arrow),
-            contentDescription = "Back",
+            contentDescription = stringResource(R.string.action_back),
             colorFilter = ColorFilter.tint(PrimaryNavy),
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(24.dp).graphicsLayer { if (rtl) scaleX = -1f },
         )
     }
 }
 
 /** 75dp navy round "+" button (Spending, Goals, Upcoming Bills). */
 @Composable
-fun AddFab(onClick: () -> Unit, modifier: Modifier = Modifier, contentDescription: String = "Add") {
+fun AddFab(onClick: () -> Unit, modifier: Modifier = Modifier, contentDescription: String = stringResource(R.string.action_add)) {
     FloatingActionButton(
         onClick = onClick,
         shape = CircleShape,

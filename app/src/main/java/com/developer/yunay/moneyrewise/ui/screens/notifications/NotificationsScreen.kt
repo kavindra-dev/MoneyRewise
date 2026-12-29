@@ -1,5 +1,7 @@
 package com.developer.yunay.moneyrewise.ui.screens.notifications
 
+import androidx.compose.ui.res.stringResource
+import com.developer.yunay.moneyrewise.R
 import com.developer.yunay.moneyrewise.data.model.AppNotification
 import com.developer.yunay.moneyrewise.ui.preview.PreviewData
 import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
@@ -39,14 +41,14 @@ fun NotificationsScreen(onBack: () -> Unit, viewModel: NotificationsViewModel = 
 fun NotificationsContent(items: List<AppNotification>, onBack: () -> Unit) {
     FormScreenLayout(horizontalPadding = 20.dp, spacing = 12.dp) {
         ScreenHeader(
-            title = "Notification",
-            subtitle = "Track all your experience here",
+            title = stringResource(R.string.notifications_title),
+            subtitle = stringResource(R.string.notifications_subtitle),
             onBack = onBack,
             titleAlign = TextAlign.End,
             gap = 16.dp,
         )
         Spacer(Modifier.height(4.dp))
-        if (items.isEmpty()) Text("No notifications yet.", fontSize = 13.sp, color = TextSecondary)
+        if (items.isEmpty()) Text(stringResource(R.string.notifications_empty), fontSize = 13.sp, color = TextSecondary)
         items.forEach { n ->
             AppCard(Modifier.fillMaxWidth(), cornerRadius = 18.dp, contentPadding = PaddingValues(16.dp)) {
                 Text(n.message, fontSize = 13.sp, color = if (n.isRead) TextSecondary else TextPrimary)

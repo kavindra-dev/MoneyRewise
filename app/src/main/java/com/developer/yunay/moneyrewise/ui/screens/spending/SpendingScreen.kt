@@ -1,5 +1,7 @@
 package com.developer.yunay.moneyrewise.ui.screens.spending
 
+import androidx.compose.ui.res.stringResource
+import com.developer.yunay.moneyrewise.R
 import androidx.compose.ui.text.style.TextOverflow
 import com.developer.yunay.moneyrewise.ui.preview.PreviewData
 import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
@@ -65,15 +67,15 @@ fun SpendingContent(
         selectedTab = BottomTab.Spending,
         onTabSelected = onTabSelected,
         spacing = 12.dp,
-        floatingAction = { AddFab(onClick = onAddSpend, contentDescription = "Add new spending") },
+        floatingAction = { AddFab(onClick = onAddSpend, contentDescription = stringResource(R.string.spending_add)) },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Where your money goes", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-            Text("Compare your spending with your normal pattern.", fontSize = 15.sp, color = TextSecondary)
+            Text(stringResource(R.string.spending_title), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Text(stringResource(R.string.spending_subtitle), fontSize = 15.sp, color = TextSecondary)
         }
         Spacer(Modifier.height(4.dp))
         if (state.categories.isEmpty() && !state.isLoading) {
-            Text("No spending added this month yet. Tap + to add one.", fontSize = 14.sp, color = TextSecondary)
+            Text(stringResource(R.string.spending_empty), fontSize = 14.sp, color = TextSecondary)
         }
         // One spend in the category: straight to its detail; several: the category's list first
         state.categories.forEach { c ->
@@ -91,12 +93,13 @@ private fun SpendingRow(item: SpendCategory, onClick: () -> Unit) {
             Text(item.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary, modifier = Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(item.amount.toRupees(), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                val (fallback, color) = when (item.trend) {
-                    SpendTrend.UP -> "↑ ${item.delta.toRupees()}" to TrendUp
-                    SpendTrend.DOWN -> "↓ ${item.delta.toRupees()}" to TrendDown
-                    SpendTrend.NORMAL -> "→ Normal" to TrendNormal
+                val (label, color) = when {
+                    item.trendLabel.equals("New", ignoreCase = true) -> stringResource(R.string.trend_new) to TrendNormal
+                    item.trend == SpendTrend.UP -> "↑ ${item.delta.toRupees()}" to TrendUp
+                    item.trend == SpendTrend.DOWN -> "↓ ${item.delta.toRupees()}" to TrendDown
+                    else -> stringResource(R.string.trend_normal) to TrendNormal
                 }
-                Text(item.trendLabel.ifBlank { fallback }, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = color)
+                Text(label, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = color)
             }
         }
         // The names typed in "Spend for", so the row matches the detail screen ("Rent" filed under House Rent)
@@ -116,9 +119,10 @@ private fun SpendingPreview() = PreviewTheme { SpendingContent(SpendingUiState(P
 private fun SpendingEmptyPreview() = PreviewTheme { SpendingContent(SpendingUiState(), {}, {}) }
 
 /** "Rent  ›", "Swiggy dinner, Lunch  ›" or "Rent, Maintenance +2 more  ›". */
+@Composable
 internal fun spendNames(c: SpendCategory): String {
     val names = c.spends.map { it.spendFor }
     val shown = names.take(2).joinToString(", ")
-    val more = if (names.size > 2) " +${names.size - 2} more" else ""
+    val more = if (names.size > 2) " " + stringResource(R.string.spend_names_more, names.size - 2) else ""
     return "$shown$more  ›"
 }

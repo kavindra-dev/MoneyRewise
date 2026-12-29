@@ -1,5 +1,10 @@
 package com.developer.yunay.moneyrewise.ui.screens.home
 
+import androidx.annotation.StringRes
+import com.developer.yunay.moneyrewise.R
+import com.developer.yunay.moneyrewise.util.UiText
+import com.developer.yunay.moneyrewise.util.uiText
+import com.developer.yunay.moneyrewise.data.model.SpendCategory
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.developer.yunay.moneyrewise.data.model.HomeInsight
@@ -15,7 +20,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalTime
 
 data class HomeUiState(
-    val greeting: String = "Good morning,",
+    @StringRes val greeting: Int = R.string.greeting_morning,
     val name: String = "",
     val status: String = "",
     val onTrack: Boolean = true,
@@ -28,21 +33,23 @@ data class HomeUiState(
     val saveGrowSpending: Long = 0,
     val goalsSaved: Long = 0,
     val insight: HomeInsight? = null,
+    /** This month's figures for the insight's category, so its text can be written in the user's language. */
+    val insightCategory: SpendCategory? = null,
     val isLoading: Boolean = false,
     val error: String? = null,
-    val message: String? = null,
+    val message: UiText? = null,
 )
 
 /** Figma "08 Home Dashboard": every figure comes from GET /home. */
 class HomeViewModel(private val repository: FinanceRepository = FinanceRepository) : ViewModel() {
 
     private val status = MutableStateFlow(Status())
-    private data class Status(val isLoading: Boolean = false, val error: String? = null, val message: String? = null)
+    private data class Status(val isLoading: Boolean = false, val error: String? = null, val message: UiText? = null)
 
-    val uiState: StateFlow<HomeUiState> = combine(repository.home, repository.profile, status) { home, profile, st ->
+    val uiState: StateFlow<HomeUiState> = combine(repository.home, repository.profile, status, repository.categories) { home, profile, st, categories ->
         HomeUiState(
-            greeting = home.greeting.ifBlank { greetingFor(LocalTime.now().hour) },
-            name = home.firstName.ifBlank { profile.firstName }.ifBlank { "there" },
+            greeting = greetingFor(LocalTime.now().hour),
+            name = home.firstName.ifBlank { profile.firstName },
             status = home.statusText,
             onTrack = home.onTrack,
             availableThisMonth = home.availableThisMonth,
@@ -53,6 +60,7 @@ class HomeViewModel(private val repository: FinanceRepository = FinanceRepositor
             saveGrowSpending = home.saveGrowSpending,
             goalsSaved = home.goalSavings,
             insight = home.insight,
+            insightCategory = home.insight?.let { i -> categories.firstOrNull { it.categoryId == i.categoryId } },
             isLoading = st.isLoading,
             error = st.error,
             message = st.message,
@@ -65,6 +73,8 @@ class HomeViewModel(private val repository: FinanceRepository = FinanceRepositor
         status.update { it.copy(isLoading = true) }
         viewModelScope.launch {
             try {
+                // Spending too, for the insight card's figures; the card still shows if this fails.
+                launch { runCatching { repository.refreshSpending() } }
                 repository.refreshHome()
                 status.update { it.copy(isLoading = false) }
             } catch (e: Exception) {
@@ -79,7 +89,7 @@ class HomeViewModel(private val repository: FinanceRepository = FinanceRepositor
         viewModelScope.launch {
             try {
                 repository.setCategoryLimit(insight.categoryId, insight.suggestedLimit)
-                status.update { it.copy(message = "Monthly limit of ${insight.suggestedLimit.toRupees()} saved") }
+                status.update { it.copy(message = uiText(R.string.home_limit_saved, insight.suggestedLimit.toRupees())) }
             } catch (e: Exception) {
                 status.update { it.copy(error = e.message) }
             }
@@ -89,8 +99,8 @@ class HomeViewModel(private val repository: FinanceRepository = FinanceRepositor
     fun errorShown() = status.update { it.copy(error = null, message = null) }
 
     private fun greetingFor(hour: Int) = when (hour) {
-        in 5..11 -> "Good morning,"
-        in 12..16 -> "Good afternoon,"
-        else -> "Good evening,"
+        in 5..11 -> R.string.greeting_morning
+        in 12..16 -> R.string.greeting_afternoon
+        else -> R.string.greeting_evening
     }
 }

@@ -1,5 +1,7 @@
 package com.developer.yunay.moneyrewise.ui.screens.splash
 
+import androidx.compose.ui.res.stringResource
+import com.developer.yunay.moneyrewise.R
 import com.developer.yunay.moneyrewise.ui.theme.PrimaryNavy
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -100,7 +102,7 @@ fun SplashContent(split: Float, expand: Float, tagline: Float) {
                 }
                 Spacer(Modifier.height(24.dp))
                 Text(
-                    text = "Your money. Made simple.",
+                    text = stringResource(R.string.splash_tagline),
                     color = PrimaryNavy,
                     fontSize = 18.sp,
                     textAlign = TextAlign.Center,

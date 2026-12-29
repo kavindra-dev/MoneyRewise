@@ -1,5 +1,7 @@
 package com.developer.yunay.moneyrewise.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.developer.yunay.moneyrewise.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -40,14 +42,14 @@ fun AddMoneyDialog(
         onDismissRequest = onDismiss,
         containerColor = SurfaceWhite,
         shape = RoundedCornerShape(18.dp),
-        title = { Text("Add money to $goalName", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary) },
+        title = { Text(stringResource(R.string.add_money_title, goalName), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary) },
         text = {
             Column {
                 LabeledTextField(
-                    label = "Amount",
+                    label = stringResource(R.string.field_amount),
                     value = amount,
                     onValueChange = { amount = it.filter(Char::isDigit).take(10) },
-                    placeholder = "Enter amount",
+                    placeholder = stringResource(R.string.amount_placeholder),
                     keyboardType = KeyboardType.Number,
                     prefix = "₹",
                     groupDigits = true,
@@ -55,17 +57,17 @@ fun AddMoneyDialog(
                 )
                 if (remaining > 0) {
                     Spacer(Modifier.height(8.dp))
-                    Text("${remaining.toRupees()} left to reach this goal", fontSize = 13.sp, color = TextSecondary)
+                    Text(stringResource(R.string.add_money_remaining, remaining.toRupees()), fontSize = 13.sp, color = TextSecondary)
                 }
             }
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(value) }, enabled = value > 0 && !isBusy) {
-                Text(if (isBusy) "Adding…" else "Add", fontWeight = FontWeight.Bold, color = if (value > 0 && !isBusy) PrimaryNavy else TextSecondary)
+                Text(stringResource(if (isBusy) R.string.action_adding else R.string.action_add), fontWeight = FontWeight.Bold, color = if (value > 0 && !isBusy) PrimaryNavy else TextSecondary)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !isBusy) { Text("Cancel", color = TextSecondary) }
+            TextButton(onClick = onDismiss, enabled = !isBusy) { Text(stringResource(R.string.action_cancel), color = TextSecondary) }
         },
     )
 }

@@ -1,5 +1,10 @@
 package com.developer.yunay.moneyrewise.ui.screens.whatif
 
+import androidx.annotation.StringRes
+import com.developer.yunay.moneyrewise.R
+import com.developer.yunay.moneyrewise.util.UiText
+import com.developer.yunay.moneyrewise.util.uiText
+import com.developer.yunay.moneyrewise.util.uiPlural
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -19,13 +24,13 @@ import kotlinx.coroutines.launch
 /** The three What-if scenarios that share this screen; [routeKey] is the value in the navigation route. */
 enum class WhatIfKind(
     val routeKey: String,
-    val title: String,
-    val subtitle: String,
-    val inputLabel: String,
+    @StringRes val title: Int,
+    @StringRes val subtitle: Int,
+    @StringRes val inputLabel: Int,
 ) {
-    SalaryChange("salary", "Salary increases / decreases", "See how a new salary changes your 40–30–30 targets.", "New monthly salary"),
-    ExpensesIncrease("expenses", "Expenses increase", "See what higher monthly costs leave you each month.", "Extra monthly expenses"),
-    SaveExtra("save", "Save extra", "See what an extra monthly saving adds up to in a year.", "Extra saving each month");
+    SalaryChange("salary", R.string.whatif_salary_title, R.string.whatif_salary_subtitle, R.string.whatif_salary_input),
+    ExpensesIncrease("expenses", R.string.whatif_expenses_title, R.string.whatif_expenses_subtitle, R.string.whatif_expenses_input),
+    SaveExtra("save", R.string.whatif_save_title, R.string.whatif_save_subtitle, R.string.whatif_save_input);
 
     companion object {
         fun fromRoute(key: String?) = entries.firstOrNull { it.routeKey == key } ?: SalaryChange
@@ -33,11 +38,11 @@ enum class WhatIfKind(
 }
 
 /** One labelled amount in the result. [emphasis] marks the headline value. */
-data class WhatIfRow(val label: String, val value: String, val emphasis: Boolean = false)
+data class WhatIfRow(val label: UiText, val value: String, val emphasis: Boolean = false, val valueText: UiText? = null)
 
 data class WhatIfResult(
     val rows: List<WhatIfRow>,
-    val message: String,
+    val message: UiText,
     /** True when the outcome is a problem (salary drop, short each month); shown in red instead of green. */
     val isWarning: Boolean,
 )
@@ -92,37 +97,41 @@ private fun Long.signedRupees() = if (this > 0) "+${toRupees()}" else toRupees()
 
 internal fun SalaryChangeDto.toResult() = WhatIfResult(
     rows = listOf(
-        WhatIfRow("Current salary", currentSalary.rupees().toRupees()),
-        WhatIfRow("New salary", newSalary.rupees().toRupees()),
-        WhatIfRow("Change each month", monthlyDifference.rupees().signedRupees(), emphasis = true),
-        WhatIfRow("Save & Grow target", newTargets.saveGrowTarget.rupees().toRupees()),
-        WhatIfRow("Essentials target", newTargets.essentialsTarget.rupees().toRupees()),
-        WhatIfRow("Buffer target", newTargets.bufferTarget.rupees().toRupees()),
-        WhatIfRow("Savings change in a year", yearlySavingsChange.rupees().signedRupees()),
+        WhatIfRow(uiText(R.string.row_current_salary), currentSalary.rupees().toRupees()),
+        WhatIfRow(uiText(R.string.row_new_salary), newSalary.rupees().toRupees()),
+        WhatIfRow(uiText(R.string.row_change_each_month), monthlyDifference.rupees().signedRupees(), emphasis = true),
+        WhatIfRow(uiText(R.string.setup_save_grow_target), newTargets.saveGrowTarget.rupees().toRupees()),
+        WhatIfRow(uiText(R.string.setup_essentials_target), newTargets.essentialsTarget.rupees().toRupees()),
+        WhatIfRow(uiText(R.string.setup_buffer_target), newTargets.bufferTarget.rupees().toRupees()),
+        WhatIfRow(uiText(R.string.row_savings_change_year), yearlySavingsChange.rupees().signedRupees()),
     ),
-    message = message,
+    message = if (monthlyDifference >= 0) uiText(R.string.whatif_salary_up_message, yearlySavingsChange.rupees().toRupees())
+              else uiText(R.string.whatif_salary_down_message, newTargets.essentialsTarget.rupees().toRupees()),
     isWarning = monthlyDifference < 0,
 )
 
 internal fun ExpensesIncreaseDto.toResult() = WhatIfResult(
     rows = listOf(
-        WhatIfRow("Monthly expenses now", currentMonthlyExpenses.rupees().toRupees()),
-        WhatIfRow("Monthly expenses after", newMonthlyExpenses.rupees().toRupees()),
-        WhatIfRow("Available each month after", newAvailable.rupees().toRupees(), emphasis = true),
-        WhatIfRow("Extra cost in a year", yearlyImpact.rupees().toRupees()),
+        WhatIfRow(uiText(R.string.row_expenses_now), currentMonthlyExpenses.rupees().toRupees()),
+        WhatIfRow(uiText(R.string.row_expenses_after), newMonthlyExpenses.rupees().toRupees()),
+        WhatIfRow(uiText(R.string.row_available_after), newAvailable.rupees().toRupees(), emphasis = true),
+        WhatIfRow(uiText(R.string.row_extra_cost_year), yearlyImpact.rupees().toRupees()),
     ),
-    message = message,
+    message = if (newAvailable < 0) uiText(R.string.whatif_expenses_short_message, (-newAvailable).rupees().toRupees())
+              else uiText(R.string.whatif_expenses_ok_message, newAvailable.rupees().toRupees(), yearlyImpact.rupees().toRupees()),
     isWarning = newAvailable < 0,
 )
 
 internal fun SaveExtraDto.toResult() = WhatIfResult(
     rows = buildList {
-        add(WhatIfRow("Saved in $months months", totalValue.rupees().toRupees(), emphasis = true))
-        if (returns > 0) add(WhatIfRow("Of which returns", returns.rupees().toRupees()))
+        add(WhatIfRow(uiPlural(R.plurals.row_saved_in_months, months), totalValue.rupees().toRupees(), emphasis = true))
+        if (returns > 0) add(WhatIfRow(uiText(R.string.row_returns), returns.rupees().toRupees()))
         goals.forEach { g ->
-            g.monthsWithExtraOnly?.let { m -> add(WhatIfRow("${g.name}: reached in", if (m == 1) "1 month" else "$m months")) }
+            g.monthsWithExtraOnly?.let { m ->
+                add(WhatIfRow(uiText(R.string.row_goal_reached_in, g.name), "", valueText = uiPlural(R.plurals.duration_months, m)))
+            }
         }
     },
-    message = message,
+    message = uiPlural(R.plurals.whatif_save_message, months, months, monthlyAmount.rupees().toRupees(), totalValue.rupees().toRupees()),
     isWarning = false,
 )

@@ -1,5 +1,8 @@
 package com.developer.yunay.moneyrewise.ui.screens.detail
 
+import com.developer.yunay.moneyrewise.R
+import com.developer.yunay.moneyrewise.util.UiText
+import com.developer.yunay.moneyrewise.util.uiText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -29,7 +32,7 @@ data class ItemDetailUiState(
     /** True while "Add money" is being sent to the API. */
     val isAddingMoney: Boolean = false,
     /** "₹2,000 added to Trip to GOA", shown once after money was added. */
-    val message: String? = null,
+    val message: UiText? = null,
 )
 
 /** Finds item [id] in the list that belongs to [source] and maps it to what the detail screen shows. */
@@ -50,7 +53,7 @@ class ItemDetailViewModel(
             goals.firstOrNull { it.id == id }
                 ?.let {
                     ItemDetail(
-                        it.name, "End date", it.longEndDate.ifBlank { "No end date" }, "Target", it.target, it.note,
+                        it.name, "End date", it.longEndDate, "Target", it.target, it.note,
                         goal = GoalSavings(it.saved, it.target, it.progress, history[id]),
                     )
                 }
@@ -62,7 +65,7 @@ class ItemDetailViewModel(
     }
 
     private val adding = MutableStateFlow(false)
-    private val message = MutableStateFlow<String?>(null)
+    private val message = MutableStateFlow<UiText?>(null)
     private val removing = MutableStateFlow<Long?>(null)
 
     val uiState: StateFlow<ItemDetailUiState> = combine(
@@ -106,8 +109,8 @@ class ItemDetailViewModel(
         viewModelScope.launch {
             try {
                 repository.removeGoalContribution(id, contribution.id)
-                val name = repository.goals.value.firstOrNull { it.id == id }?.name ?: "your goal"
-                message.value = "${contribution.amount.toRupees()} removed from $name"
+                val name: Any = repository.goals.value.firstOrNull { it.id == id }?.name ?: uiText(R.string.your_goal)
+                message.value = uiText(R.string.money_removed, contribution.amount.toRupees(), name)
                 onRemoved()
             } catch (e: Exception) {
                 error.value = e.message
@@ -123,8 +126,8 @@ class ItemDetailViewModel(
         viewModelScope.launch {
             try {
                 repository.addToGoal(id, amount)
-                val name = repository.goals.value.firstOrNull { it.id == id }?.name ?: "your goal"
-                message.value = "${amount.toRupees()} added to $name"
+                val name: Any = repository.goals.value.firstOrNull { it.id == id }?.name ?: uiText(R.string.your_goal)
+                message.value = uiText(R.string.money_added, amount.toRupees(), name)
                 onAdded()
             } catch (e: Exception) {
                 error.value = e.message

@@ -1,5 +1,9 @@
 package com.developer.yunay.moneyrewise.ui.screens.whatif
 
+import androidx.compose.ui.res.stringResource
+import com.developer.yunay.moneyrewise.R
+import com.developer.yunay.moneyrewise.util.asString
+import com.developer.yunay.moneyrewise.util.uiText
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -52,18 +56,18 @@ fun WhatIfScreen(onBack: () -> Unit, viewModel: WhatIfViewModel = viewModel()) {
 fun WhatIfContent(state: WhatIfUiState, onAmount: (String) -> Unit, onCalculate: () -> Unit, onBack: () -> Unit) {
     FormScreenLayout(
         horizontalPadding = 20.dp,
-        bottomAction = { PrimaryButton(text = "Calculate", enabled = state.canCalculate, onClick = onCalculate, fontSize = 16.sp) }
+        bottomAction = { PrimaryButton(text = stringResource(R.string.action_calculate), enabled = state.canCalculate, onClick = onCalculate, fontSize = 16.sp) }
     ) {
         ScreenHeader(
-            title = state.kind.title,
+            title = stringResource(state.kind.title),
             titleSize = 20.sp,
             titleColor = AccentOrange,
             titleAlign = TextAlign.End,
-            subtitle = state.kind.subtitle,
+            subtitle = stringResource(state.kind.subtitle),
             subtitleAlign = TextAlign.End,
             onBack = onBack,
         )
-        InlineAmountField(label = state.kind.inputLabel, value = state.amount, onValueChange = onAmount, minHeight = 60.dp)
+        InlineAmountField(label = stringResource(state.kind.inputLabel), value = state.amount, onValueChange = onAmount, minHeight = 60.dp)
         Spacer(Modifier.height(4.dp))
 
         AnimatedVisibility(visible = state.result != null, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
@@ -71,7 +75,7 @@ fun WhatIfContent(state: WhatIfUiState, onAmount: (String) -> Unit, onCalculate:
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     r.rows.firstOrNull { it.emphasis }?.let { headline ->
                         AppCard(Modifier.fillMaxWidth()) {
-                            Text(headline.label, fontSize = 13.sp, color = TextSecondary)
+                            Text(headline.label.asString(), fontSize = 13.sp, color = TextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Text(headline.value, fontSize = 27.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
                         }
@@ -82,8 +86,8 @@ fun WhatIfContent(state: WhatIfUiState, onAmount: (String) -> Unit, onCalculate:
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 others.forEach { row ->
                                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                        Text(row.label, fontSize = 13.sp, color = TextSecondary, modifier = Modifier.weight(1f))
-                                        Text(row.value, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
+                                        Text(row.label.asString(), fontSize = 13.sp, color = TextSecondary, modifier = Modifier.weight(1f))
+                                        Text(row.valueText?.asString() ?: row.value, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
                                     }
                                 }
                             }
@@ -91,13 +95,13 @@ fun WhatIfContent(state: WhatIfUiState, onAmount: (String) -> Unit, onCalculate:
                     }
                     AppCard(Modifier.fillMaxWidth(), containerColor = SubtleSurface) {
                         Text(
-                            if (r.isWarning) "Heads up" else "Looks good",
+                            stringResource(if (r.isWarning) R.string.heads_up else R.string.looks_good),
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (r.isWarning) InsightImpact else SafeGreen,
                         )
                         Spacer(Modifier.height(8.dp))
-                        Text(r.message, fontSize = 13.sp, color = TextPrimary)
+                        Text(r.message.asString(), fontSize = 13.sp, color = TextPrimary)
                     }
                 }
             }
@@ -118,12 +122,12 @@ private fun WhatIfResultPreview() = PreviewTheme {
             amount = "5000",
             result = WhatIfResult(
                 rows = listOf(
-                    WhatIfRow("Monthly expenses now", "₹38,000"),
-                    WhatIfRow("Monthly expenses after", "₹43,000"),
-                    WhatIfRow("Available each month after", "₹13,450", emphasis = true),
-                    WhatIfRow("Extra cost in a year", "₹60,000"),
+                    WhatIfRow(uiText(R.string.row_expenses_now), "₹38,000"),
+                    WhatIfRow(uiText(R.string.row_expenses_after), "₹43,000"),
+                    WhatIfRow(uiText(R.string.row_available_after), "₹13,450", emphasis = true),
+                    WhatIfRow(uiText(R.string.row_extra_cost_year), "₹60,000"),
                 ),
-                message = "You would have ₹13,450 left each month; ₹60,000 less over a year.",
+                message = uiText(R.string.whatif_expenses_ok_message, "₹13,450", "₹60,000"),
                 isWarning = false,
             ),
         ),

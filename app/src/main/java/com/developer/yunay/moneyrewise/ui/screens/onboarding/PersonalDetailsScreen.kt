@@ -1,5 +1,6 @@
 package com.developer.yunay.moneyrewise.ui.screens.onboarding
 
+import androidx.compose.ui.res.stringResource
 import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
 import com.developer.yunay.moneyrewise.ui.preview.PhonePreview
 import com.developer.yunay.moneyrewise.ui.theme.TextPrimary
@@ -82,39 +83,39 @@ fun PersonalDetailsContent(
     FormScreenLayout(
         bottomAction = {
             PrimaryButton(
-                text = if (isEditing) "Save" else "Continue",
+                text = stringResource(if (isEditing) R.string.action_save else R.string.action_continue),
                 enabled = state.isValid && !state.isBusy,
                 onClick = onSave
             )
         }
     ) {
         if (onBack != null) BackButton(onClick = onBack)
-        Text("Tell us a little\nabout you", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-        Text("This helps us personalize your\nfinancial guidance.", fontSize = 15.sp, color = TextSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        Text(stringResource(R.string.personal_title), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        Text(stringResource(R.string.personal_subtitle), fontSize = 15.sp, color = TextSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(16.dp))
-        LabeledTextField(label = "First name", value = state.firstName, onValueChange = onFirstName, placeholder = "Rahul", style = FieldStyle.Compact)
-        LabeledTextField(label = "Last name", value = state.lastName, onValueChange = onLastName, placeholder = "Sharma", style = FieldStyle.Compact)
+        LabeledTextField(label = stringResource(R.string.field_first_name), value = state.firstName, onValueChange = onFirstName, placeholder = stringResource(R.string.field_first_name_placeholder), style = FieldStyle.Compact)
+        LabeledTextField(label = stringResource(R.string.field_last_name), value = state.lastName, onValueChange = onLastName, placeholder = stringResource(R.string.field_last_name_placeholder), style = FieldStyle.Compact)
         Box {
             LabeledTextField(
-                label = "Gender",
-                value = state.gender,
+                label = stringResource(R.string.field_gender),
+                value = genderLabel(state.gender),
                 onValueChange = {},
-                placeholder = "Select",
+                placeholder = stringResource(R.string.field_select),
                 style = FieldStyle.Compact,
                 onClick = { genderMenu = true },
                 trailing = { Image(painterResource(R.drawable.img_chevron), contentDescription = null, modifier = Modifier.size(16.dp)) }
             )
             DropdownMenu(expanded = genderMenu, onDismissRequest = { genderMenu = false }) {
                 genders.forEach { g ->
-                    DropdownMenuItem(text = { Text(g) }, onClick = { onGender(g); genderMenu = false })
+                    DropdownMenuItem(text = { Text(genderLabel(g)) }, onClick = { onGender(g); genderMenu = false })
                 }
             }
         }
         LabeledTextField(
-            label = "Date of birth",
+            label = stringResource(R.string.field_date_of_birth),
             value = state.dateOfBirth,
             onValueChange = {},
-            placeholder = "DD / MM / YYYY",
+            placeholder = stringResource(R.string.date_of_birth_placeholder),
             style = FieldStyle.Compact,
             onClick = { datePicker = true },
         )
@@ -127,6 +128,16 @@ fun PersonalDetailsContent(
             pattern = "dd / MM / yyyy"
         )
     }
+}
+
+/** "Prefer not to say" (as sent to the API) in the user's language. */
+@Composable
+private fun genderLabel(value: String): String = when (value.lowercase()) {
+    "male" -> stringResource(R.string.gender_male)
+    "female" -> stringResource(R.string.gender_female)
+    "other" -> stringResource(R.string.gender_other)
+    "prefer not to say" -> stringResource(R.string.gender_prefer_not)
+    else -> value
 }
 
 private val previewGenders = listOf("Male", "Female", "Other", "Prefer not to say")

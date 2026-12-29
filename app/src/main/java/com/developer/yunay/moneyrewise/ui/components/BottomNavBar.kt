@@ -1,5 +1,7 @@
 package com.developer.yunay.moneyrewise.ui.components
 
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
 import com.developer.yunay.moneyrewise.ui.preview.ComponentPreview
 import androidx.annotation.DrawableRes
@@ -31,12 +33,12 @@ import com.developer.yunay.moneyrewise.ui.theme.SurfaceWhite
 import com.developer.yunay.moneyrewise.ui.theme.TextSecondary
 
 /** Tab icons are the Figma icon images: a navy one for the selected tab, a grey one otherwise. */
-enum class BottomTab(val label: String, @DrawableRes val iconOn: Int, @DrawableRes val iconOff: Int) {
-    Home("Home", R.drawable.ic_nav_home_filled, R.drawable.img_nav_home_off),
-    Spending("Spending", R.drawable.ic_nav_spending_filled, R.drawable.img_nav_spending_off),
-    Goals("Goals", R.drawable.ic_nav_goals_filled, R.drawable.img_nav_goals_off),
-    Simulator("Simulator", R.drawable.ic_nav_simulator_filled, R.drawable.img_nav_simulator_off),
-    Profile("Profile", R.drawable.ic_nav_profile_filled, R.drawable.img_nav_profile_off),
+enum class BottomTab(@StringRes val label: Int, @DrawableRes val iconOn: Int, @DrawableRes val iconOff: Int) {
+    Home(R.string.tab_home, R.drawable.ic_nav_home_filled, R.drawable.img_nav_home_off),
+    Spending(R.string.tab_spending, R.drawable.ic_nav_spending_filled, R.drawable.img_nav_spending_off),
+    Goals(R.string.tab_goals, R.drawable.ic_nav_goals_filled, R.drawable.img_nav_goals_off),
+    Simulator(R.string.tab_simulator, R.drawable.ic_nav_simulator_filled, R.drawable.img_nav_simulator_off),
+    Profile(R.string.tab_profile, R.drawable.ic_nav_profile_filled, R.drawable.img_nav_profile_off),
 }
 
 /** Figma "bottom-nav": white bar, 70dp, 32dp icon over an 11sp Bold label; selected label is navy. */
@@ -54,6 +56,7 @@ fun BottomNavBar(selected: BottomTab, onSelect: (BottomTab) -> Unit, modifier: M
     ) {
         BottomTab.entries.forEach { tab ->
             val isSelected = tab == selected
+            val label = stringResource(tab.label)
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -67,11 +70,11 @@ fun BottomNavBar(selected: BottomTab, onSelect: (BottomTab) -> Unit, modifier: M
             ) {
                 Image(
                     painterResource(if (isSelected) tab.iconOn else tab.iconOff),
-                    contentDescription = tab.label,
+                    contentDescription = null, // the label below says it
                     modifier = Modifier.size(32.dp),
                 )
                 Text(
-                    tab.label,
+                    label,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     color = if (isSelected) PrimaryNavy else TextSecondary,

@@ -1,5 +1,8 @@
 package com.developer.yunay.moneyrewise.data.model
 
+import androidx.annotation.StringRes
+import com.developer.yunay.moneyrewise.R
+
 data class UserProfile(
     val phoneCountryCode: String = "+91",
     val phoneNumber: String = "",
@@ -48,22 +51,22 @@ data class Spend(
 
 /** An option of the dropdown at the top of an "Add new …" screen; [apiValue] is what the API stores. */
 interface EntryType {
-    val label: String
+    @get:StringRes val label: Int
     val apiValue: String
 }
 
 /** "Select Spending Type" on Add New Spending, sent as spend_type; the API files the spend under a category of that type. */
-enum class SpendType(override val label: String, override val apiValue: String) : EntryType {
-    Essentials("Essentials", "essentials"),
-    Spending("Expense", "spending"),
-    Others("Other", "others"),
+enum class SpendType(override val label: Int, override val apiValue: String) : EntryType {
+    Essentials(R.string.spend_type_essentials, "essentials"),
+    Spending(R.string.spend_type_spending, "spending"),
+    Others(R.string.spend_type_other, "others"),
 }
 
 /** "Select your Goal" on Add New Goal, sent as goal_type. */
-enum class GoalType(override val label: String, override val apiValue: String) : EntryType {
-    Saving("Saving", "saving"),
-    Investment("Investment", "investment"),
-    NewGoal("New Goal", "new_goal"),
+enum class GoalType(override val label: Int, override val apiValue: String) : EntryType {
+    Saving(R.string.goal_type_saving, "saving"),
+    Investment(R.string.goal_type_investment, "investment"),
+    NewGoal(R.string.goal_type_new, "new_goal"),
 }
 
 data class Bill(

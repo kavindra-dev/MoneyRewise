@@ -1,5 +1,8 @@
 package com.developer.yunay.moneyrewise.ui.screens.home
 
+import androidx.compose.ui.res.stringResource
+import com.developer.yunay.moneyrewise.R
+import com.developer.yunay.moneyrewise.util.asString
 import com.developer.yunay.moneyrewise.ui.preview.PreviewData
 import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
 import com.developer.yunay.moneyrewise.ui.preview.PhonePreview
@@ -64,7 +67,7 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    ErrorToast(state.error ?: state.message, viewModel::errorShown)
+    ErrorToast(state.error ?: state.message?.asString(), viewModel::errorShown)
     HomeContent(state, onTabSelected, onOpenNotifications, onOpenSpending, onApplyLimit = viewModel::applySuggestedLimit)
 }
 
@@ -80,14 +83,14 @@ fun HomeContent(
     MainTabScaffold(selectedTab = BottomTab.Home, onTabSelected = onTabSelected, spacing = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(state.greeting, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text(stringResource(state.greeting), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                 Spacer(Modifier.height(4.dp))
-                Text(state.name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text(state.name.ifBlank { stringResource(R.string.home_name_fallback) }, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
             }
-            BrandMark(size = 40.dp, fontSize = 15.sp, modifier = Modifier.clickable(onClick = onOpenNotifications))
+            BrandMark(size = 40.dp, fontSize = 15.sp, modifier = Modifier.clickable(onClickLabel = stringResource(R.string.home_open_notifications), onClick = onOpenNotifications))
         }
         if (state.status.isNotBlank()) {
-            Text(state.status, fontSize = 15.sp, color = if (state.onTrack) TextSecondary else AccentOrange)
+            Text(stringResource(if (state.onTrack) R.string.home_status_on_track else R.string.home_status_off_track), fontSize = 15.sp, color = if (state.onTrack) TextSecondary else AccentOrange)
         }
 
         // Summary card: donut + legend + available amount
@@ -103,12 +106,12 @@ fun HomeContent(
                 )
                 Spacer(Modifier.width(16.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    LegendItem("Spending", ChartSpending)
-                    LegendItem("Saving", ChartSaving)
-                    LegendItem("Goals", ChartGoals)
-                    LegendItem("Essentials", ChartEssentials)
+                    LegendItem(stringResource(R.string.legend_spending), ChartSpending)
+                    LegendItem(stringResource(R.string.legend_saving), ChartSaving)
+                    LegendItem(stringResource(R.string.legend_goals), ChartGoals)
+                    LegendItem(stringResource(R.string.legend_essentials), ChartEssentials)
                     if (state.spending + state.saveGrowSpending + state.goalsSaved + state.essentials == 0L && !state.isLoading) {
-                        Text("No spending added this month yet", fontSize = 12.sp, color = TextSecondary)
+                        Text(stringResource(R.string.home_no_spending), fontSize = 12.sp, color = TextSecondary)
                     }
                 }
             }
@@ -121,30 +124,32 @@ fun HomeContent(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text("Available this month", fontSize = 13.sp, color = TextSecondary)
+                Text(stringResource(R.string.home_available), fontSize = 13.sp, color = TextSecondary)
                 Text(state.availableThisMonth.toRupees(), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
-                Text("After planned expenses", fontSize = 13.sp, color = TextPrimary)
+                Text(stringResource(R.string.home_after_planned), fontSize = 13.sp, color = TextPrimary)
             }
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MetricCard("Income", state.income, Modifier.weight(1f))
-            MetricCard("Essentials", state.essentials, Modifier.weight(1f))
+            MetricCard(stringResource(R.string.metric_income), state.income, Modifier.weight(1f))
+            MetricCard(stringResource(R.string.metric_essentials), state.essentials, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MetricCard("Spending", state.spending, Modifier.weight(1f))
-            MetricCard("Savings", state.savings, Modifier.weight(1f))
+            MetricCard(stringResource(R.string.metric_spending), state.spending, Modifier.weight(1f))
+            MetricCard(stringResource(R.string.metric_savings), state.savings, Modifier.weight(1f))
         }
 
         // Insight from the API: the category most above its usual amount (hidden when there is none).
         state.insight?.let { insight ->
             AppCard(Modifier.fillMaxWidth(), onClick = onOpenSpending) {
+                // Written here from this month's figures; the server's English text is the fallback.
+                val c = state.insightCategory
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(insight.title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
-                Text(insight.message, fontSize = 13.sp, color = TextPrimary)
-                Text(insight.impact, fontSize = 13.sp, color = InsightImpact)
+                Text(c?.let { stringResource(R.string.insight_title, it.name) } ?: insight.title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
+                Text(c?.let { stringResource(R.string.insight_message, it.amount.toRupees(), it.delta.toRupees()) } ?: insight.message, fontSize = 13.sp, color = TextPrimary)
+                Text(c?.let { stringResource(R.string.insight_impact, (it.delta * 12).toRupees()) } ?: insight.impact, fontSize = 13.sp, color = InsightImpact)
                 Text(
-                    insight.action,
+                    if (c != null) stringResource(R.string.insight_action, insight.suggestedLimit.toRupees()) else insight.action,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     color = InsightAction,
@@ -175,9 +180,8 @@ private fun MetricCard(label: String, amount: Long, modifier: Modifier = Modifie
 }
 
 private val previewHome = HomeUiState(
-    greeting = "Good morning,",
     name = "Kavir",
-    status = "You’re on track this month.",
+    status = "on_track",
     availableThisMonth = 18_450,
     income = 65_000,
     essentials = 24_000,
@@ -195,5 +199,5 @@ private fun HomePreview() = PreviewTheme { HomeContent(previewHome, {}, {}, {}, 
 @PhonePreview
 @Composable
 private fun HomeNewUserPreview() = PreviewTheme {
-    HomeContent(HomeUiState(name = "Kavir", status = "You’re on track this month.", availableThisMonth = 20_000, income = 20_000), {}, {}, {}, {})
+    HomeContent(HomeUiState(name = "Kavir", status = "on_track", availableThisMonth = 20_000, income = 20_000), {}, {}, {}, {})
 }

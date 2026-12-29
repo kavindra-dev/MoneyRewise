@@ -1,5 +1,8 @@
 package com.developer.yunay.moneyrewise.ui.screens.goals
 
+import androidx.compose.ui.res.stringResource
+import com.developer.yunay.moneyrewise.R
+import com.developer.yunay.moneyrewise.ui.components.MessageToast
 import com.developer.yunay.moneyrewise.ui.preview.PreviewData
 import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
 import com.developer.yunay.moneyrewise.ui.preview.PhonePreview
@@ -62,7 +65,7 @@ fun GoalsScreen(
     val message by viewModel.message.collectAsStateWithLifecycle()
     val addingTo by viewModel.addingTo.collectAsStateWithLifecycle()
     ErrorToast(error, viewModel::errorShown)
-    ErrorToast(message, viewModel::messageShown)
+    MessageToast(message, viewModel::messageShown)
     GoalsContent(goals, onTabSelected, onAddGoal, onOpenGoal, addingTo = addingTo, onAddMoney = viewModel::addMoney)
 }
 
@@ -84,11 +87,11 @@ fun GoalsContent(
         selectedTab = BottomTab.Goals,
         onTabSelected = onTabSelected,
         horizontalPadding = 28.dp,
-        floatingAction = { AddFab(onClick = onAddGoal, contentDescription = "Add new goal") },
+        floatingAction = { AddFab(onClick = onAddGoal, contentDescription = stringResource(R.string.goals_add)) },
     ) {
-        CenteredHeader("Your goals", "Small, consistent contributions make big goals easier.")
+        CenteredHeader(stringResource(R.string.goals_title), stringResource(R.string.goals_subtitle))
         Spacer(Modifier.height(2.dp))
-        if (goals.isEmpty()) Text("No goals yet. Tap + to add one.", fontSize = 14.sp, color = TextSecondary)
+        if (goals.isEmpty()) Text(stringResource(R.string.goals_empty), fontSize = 14.sp, color = TextSecondary)
         goals.forEach { g -> GoalCard(g, onClick = { onOpenGoal(g.id) }, onAddMoney = { addMoneyFor = g.id }) }
     }
 
@@ -119,7 +122,7 @@ private fun GoalCard(goal: Goal, onClick: () -> Unit, onAddMoney: () -> Unit) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(goal.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                Text("${goal.saved.toRupees()} / ${goal.target.toRupees()}", fontSize = 15.sp, color = TextSecondary)
+                Text(stringResource(R.string.goal_progress, goal.saved.toRupees(), goal.target.toRupees()), fontSize = 15.sp, color = TextSecondary)
             }
             Text("${(goal.progress * 100).toInt()}%", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
         }
@@ -139,7 +142,7 @@ private fun GoalCard(goal: Goal, onClick: () -> Unit, onAddMoney: () -> Unit) {
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = onAddMoney, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-                Text("+ Add money", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
+                Text(stringResource(R.string.goal_add_money), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
             }
         }
     }

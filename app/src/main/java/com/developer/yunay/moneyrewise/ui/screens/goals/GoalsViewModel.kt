@@ -1,5 +1,8 @@
 package com.developer.yunay.moneyrewise.ui.screens.goals
 
+import com.developer.yunay.moneyrewise.R
+import com.developer.yunay.moneyrewise.util.UiText
+import com.developer.yunay.moneyrewise.util.uiText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.developer.yunay.moneyrewise.data.model.Goal
@@ -33,8 +36,8 @@ class GoalsViewModel(private val repository: FinanceRepository = FinanceReposito
     val addingTo: StateFlow<Long?> = _addingTo.asStateFlow()
 
     /** "₹2,000 added to Trip to GOA", shown once. */
-    private val _message = MutableStateFlow<String?>(null)
-    val message: StateFlow<String?> = _message.asStateFlow()
+    private val _message = MutableStateFlow<UiText?>(null)
+    val message: StateFlow<UiText?> = _message.asStateFlow()
 
     fun messageShown() { _message.value = null }
 
@@ -45,7 +48,7 @@ class GoalsViewModel(private val repository: FinanceRepository = FinanceReposito
         viewModelScope.launch {
             try {
                 repository.addToGoal(goal.id, amount)
-                _message.value = "${amount.toRupees()} added to ${goal.name}"
+                _message.value = uiText(R.string.money_added, amount.toRupees(), goal.name)
                 onAdded()
             } catch (e: Exception) {
                 _error.value = e.message

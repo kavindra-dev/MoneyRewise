@@ -1,5 +1,7 @@
 package com.developer.yunay.moneyrewise.data.remote
 
+import com.developer.yunay.moneyrewise.R
+import java.util.Locale
 import android.content.Context
 import android.content.SharedPreferences
 import com.developer.yunay.moneyrewise.BuildConfig
@@ -37,6 +39,9 @@ object ApiClient {
     private val gson = Gson()
     private var tokenStore: TokenStore? = null
     private var service: ApiService? = null
+    private var appContext: Context? = null
+
+    private fun text(id: Int, vararg args: Any): String = appContext?.getString(id, *args) ?: ""
 
     /** Emits when the server answers 401 (token expired or revoked) so the app can return to sign-in. */
     private val _sessionExpired = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -54,9 +59,11 @@ object ApiClient {
     fun init(context: Context) {
         if (service != null) return
         tokenStore = TokenStore(context.applicationContext)
+        appContext = context.applicationContext
 
         val auth = Interceptor { chain ->
             val req = chain.request().newBuilder().header("Accept", "application/json")
+                .header("Accept-Language", Locale.getDefault().toLanguageTag())
             token?.let { req.header("Authorization", "Bearer $it") }
             val res = chain.proceed(req.build())
             if (res.code == 401 && token != null) {
@@ -93,11 +100,11 @@ object ApiClient {
         } catch (e: HttpException) {
             val body = runCatching { e.response()?.errorBody()?.string() }.getOrNull()
             val parsed = runCatching { gson.fromJson(body, ApiEnvelope::class.java) }.getOrNull()
-            throw ApiException(parsed?.readableError() ?: "Server error (${e.code()})", e.code())
+            throw ApiException(parsed?.readableError() ?: text(R.string.error_server, e.code()), e.code())
         } catch (e: IOException) {
-            throw ApiException("Can't reach the server. Check your connection and that the API is running at ${BuildConfig.API_BASE_URL}")
+            throw ApiException(text(R.string.error_network))
         }
-        if (!envelope.success) throw ApiException(envelope.readableError() ?: "Something went wrong")
+        if (!envelope.success) throw ApiException(envelope.readableError() ?: text(R.string.error_generic))
         @Suppress("UNCHECKED_CAST")
         return envelope.data as T
     }

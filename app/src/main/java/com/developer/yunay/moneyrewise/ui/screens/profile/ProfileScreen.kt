@@ -1,5 +1,17 @@
 package com.developer.yunay.moneyrewise.ui.screens.profile
 
+import androidx.compose.ui.res.stringResource
+import com.developer.yunay.moneyrewise.R
+import androidx.annotation.StringRes
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.developer.yunay.moneyrewise.ui.components.LanguageDialog
+import com.developer.yunay.moneyrewise.ui.theme.SurfaceWhite
+import com.developer.yunay.moneyrewise.ui.theme.TextPrimary
+import com.developer.yunay.moneyrewise.ui.theme.TextSecondary
 import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
 import com.developer.yunay.moneyrewise.ui.preview.PhonePreview
 import com.developer.yunay.moneyrewise.ui.components.CenteredHeader
@@ -38,13 +50,14 @@ import com.developer.yunay.moneyrewise.ui.components.MainTabScaffold
 import com.developer.yunay.moneyrewise.ui.theme.PrimaryNavy
 import kotlinx.coroutines.launch
 
-enum class ProfileItem(val title: String) {
-    PersonalInfo("Personal information"),
-    FinancialPlan("Financial plan"),
-    UpcomingBills("Upcoming Bills"),
-    Notifications("Notifications"),
-    Privacy("Privacy & security"),
-    Help("Help & support"),
+enum class ProfileItem(@StringRes val title: Int) {
+    PersonalInfo(R.string.profile_personal_info),
+    FinancialPlan(R.string.profile_financial_plan),
+    UpcomingBills(R.string.profile_bills),
+    Notifications(R.string.profile_notifications),
+    Language(R.string.profile_language),
+    Privacy(R.string.profile_privacy),
+    Help(R.string.profile_help),
 }
 
 /** Figma "17 Profile", plus a "Sign out →" link at the bottom. */
@@ -74,19 +87,44 @@ private fun ProfileContent(
 ) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    var languageOpen by rememberSaveable { mutableStateOf(false) }
+    var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     MainTabScaffold(selectedTab = BottomTab.Profile, onTabSelected = onTabSelected, horizontalPadding = 28.dp, spacing = 16.dp) {
-        CenteredHeader("Your profile", "Manage your plan and preferences.")
+        CenteredHeader(stringResource(R.string.profile_title), stringResource(R.string.profile_subtitle))
         Spacer(Modifier.height(10.dp))
         ProfileItem.entries.forEach { item ->
-            ChevronRow(item.title, onClick = {
-                if (!onItem(item)) scope.launch { snackbar.showSnackbar("${item.title} – coming soon") }
+            val title = stringResource(item.title)
+            val soon = stringResource(R.string.coming_soon, title)
+            ChevronRow(title, onClick = {
+                when {
+                    item == ProfileItem.Language -> languageOpen = true
+                    !onItem(item) -> scope.launch { snackbar.showSnackbar(soon) }
+                }
             })
         }
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            SignOutLink(isSigningOut = isSigningOut, onClick = onSignOut)
+            SignOutLink(isSigningOut = isSigningOut, onClick = { confirmSignOut = true })
         }
         SnackbarHost(snackbar)
+    }
+    if (languageOpen) LanguageDialog(onDismiss = { languageOpen = false })
+    if (confirmSignOut) {
+        AlertDialog(
+            onDismissRequest = { confirmSignOut = false },
+            containerColor = SurfaceWhite,
+            shape = RoundedCornerShape(18.dp),
+            title = { Text(stringResource(R.string.sign_out_confirm_title), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary) },
+            text = { Text(stringResource(R.string.sign_out_confirm_message), fontSize = 14.sp, lineHeight = 20.sp, color = TextSecondary) },
+            confirmButton = {
+                TextButton(onClick = { confirmSignOut = false; onSignOut() }) {
+                    Text(stringResource(R.string.sign_out), fontWeight = FontWeight.Bold, color = PrimaryNavy)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmSignOut = false }) { Text(stringResource(R.string.action_cancel), color = TextSecondary) }
+            },
+        )
     }
 }
 
@@ -96,13 +134,13 @@ private fun SignOutLink(isSigningOut: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
-            .clickable(enabled = !isSigningOut, role = Role.Button, onClickLabel = "Sign out", onClick = onClick)
+            .clickable(enabled = !isSigningOut, role = Role.Button, onClickLabel = stringResource(R.string.sign_out), onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            "Sign out",
+            stringResource(R.string.sign_out),
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             color = PrimaryNavy,

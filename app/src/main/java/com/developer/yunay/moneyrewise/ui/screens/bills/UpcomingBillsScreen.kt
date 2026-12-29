@@ -1,5 +1,7 @@
 package com.developer.yunay.moneyrewise.ui.screens.bills
 
+import androidx.compose.ui.res.stringResource
+import com.developer.yunay.moneyrewise.R
 import com.developer.yunay.moneyrewise.ui.preview.PreviewData
 import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
 import com.developer.yunay.moneyrewise.ui.preview.PhonePreview
@@ -62,16 +64,16 @@ fun UpcomingBillsContent(
     Box(Modifier.fillMaxSize()) {
         FormScreenLayout(spacing = 16.dp) {
             ScreenHeader(
-                title = "Upcoming Bills",
-                subtitle = "Money you need to keep aside before your next salary.",
+                title = stringResource(R.string.bills_title),
+                subtitle = stringResource(R.string.bills_subtitle),
                 onBack = onBack,
             )
             Spacer(Modifier.height(8.dp))
-            if (state.bills.isEmpty()) Text("No upcoming bills. Tap + to add one.", fontSize = 14.sp, color = TextSecondary)
+            if (state.bills.isEmpty()) Text(stringResource(R.string.bills_empty), fontSize = 14.sp, color = TextSecondary)
             state.bills.forEach { b -> BillRow(b, onClick = { onOpenBill(b.id) }) }
             Spacer(Modifier.height(14.dp))
             AppCard(Modifier.fillMaxWidth()) {
-                Text("Bills before next salary", fontSize = 14.sp, color = TextSecondary)
+                Text(stringResource(R.string.bills_total), fontSize = 14.sp, color = TextSecondary)
                 Spacer(Modifier.height(6.dp))
                 Text(state.total.toRupees(), fontSize = 27.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
             }
@@ -79,7 +81,7 @@ fun UpcomingBillsContent(
         }
         AddFab(
             onClick = onAddBill,
-            contentDescription = "Add new bill",
+            contentDescription = stringResource(R.string.bills_add),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .navigationBarsPadding()

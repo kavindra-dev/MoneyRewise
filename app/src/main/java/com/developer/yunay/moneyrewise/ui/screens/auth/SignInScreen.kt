@@ -1,5 +1,6 @@
 package com.developer.yunay.moneyrewise.ui.screens.auth
 
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -94,13 +95,13 @@ fun SignInContent(
 
     FormScreenLayout(
         bottomAction = {
-            PrimaryButton(text = "Continue", enabled = state.isValid && !state.isBusy, onClick = onContinue)
+            PrimaryButton(text = stringResource(R.string.action_continue), enabled = state.isValid && !state.isBusy, onClick = onContinue)
         }
     ) {
         BrandMark()
         Spacer(Modifier.height(24.dp))
-        Text("Sign in with your\nmobile", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-        Text("We'll use your number to\nsecurely set up your account.", fontSize = 15.sp, color = TextSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        Text(stringResource(R.string.signin_title), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        Text(stringResource(R.string.signin_subtitle), fontSize = 15.sp, color = TextSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(48.dp))
         Surface(
             shape = RoundedCornerShape(16.dp),
@@ -112,7 +113,7 @@ fun SignInContent(
                 Box {
                     Row(Modifier.clickable { showCodes = true }, verticalAlignment = Alignment.CenterVertically) {
                         Text(state.countryCode, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
-                        Image(painterResource(R.drawable.img_chevron), contentDescription = "Choose country code", modifier = Modifier.size(16.dp))
+                        Image(painterResource(R.drawable.img_chevron), contentDescription = stringResource(R.string.signin_country_code_cd), modifier = Modifier.size(16.dp))
                     }
                     DropdownMenu(expanded = showCodes, onDismissRequest = { showCodes = false }) {
                         countryCodes.forEach { code ->
@@ -133,7 +134,7 @@ fun SignInContent(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     modifier = Modifier.weight(1f),
                     decorationBox = { inner ->
-                        if (state.phoneNumber.isEmpty()) Text("98765 43210", style = style.copy(color = TextSecondary.copy(alpha = 0.6f)))
+                        if (state.phoneNumber.isEmpty()) Text(stringResource(R.string.signin_phone_placeholder), style = style.copy(color = TextSecondary.copy(alpha = 0.6f)))
                         inner()
                     }
                 )

@@ -71,6 +71,5 @@ internal object OtpSession {
     fun clear() {
         lastSend = null
         undeliveredCode = null
-        OtpNotifier.clear()
     }
 }

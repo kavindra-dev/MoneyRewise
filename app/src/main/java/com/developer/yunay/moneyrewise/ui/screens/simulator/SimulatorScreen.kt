@@ -1,5 +1,8 @@
 package com.developer.yunay.moneyrewise.ui.screens.simulator
 
+import androidx.compose.ui.res.stringResource
+import com.developer.yunay.moneyrewise.R
+import androidx.annotation.StringRes
 import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
 import com.developer.yunay.moneyrewise.ui.preview.PhonePreview
 import androidx.compose.ui.unit.sp
@@ -22,12 +25,12 @@ import com.developer.yunay.moneyrewise.ui.components.ChevronRow
 import com.developer.yunay.moneyrewise.ui.components.MainTabScaffold
 import kotlinx.coroutines.launch
 
-enum class Scenario(val title: String) {
-    SalaryChange("Salary Increases / Decreases"),
-    NoIncome("No income for certain months"),
-    ExpensesIncrease("Expenses increases"),
-    SaveExtra("Save extra"),
-    CanIBuy("I buy this ?"),
+enum class Scenario(@StringRes val title: Int) {
+    SalaryChange(R.string.scenario_salary),
+    NoIncome(R.string.scenario_no_income),
+    ExpensesIncrease(R.string.scenario_expenses),
+    SaveExtra(R.string.scenario_save_extra),
+    CanIBuy(R.string.scenario_can_i_buy),
 }
 
 /** Figma "14 What-If Simulator". */
@@ -39,12 +42,14 @@ fun SimulatorScreen(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     MainTabScaffold(selectedTab = BottomTab.Simulator, onTabSelected = onTabSelected, horizontalPadding = 28.dp, spacing = 16.dp) {
-        CenteredHeader("What if…", "Explore how one change could affect your financial future.")
+        CenteredHeader(stringResource(R.string.simulator_title), stringResource(R.string.simulator_subtitle))
         Spacer(Modifier.height(2.dp))
         Scenario.entries.forEach { scenario ->
-            ChevronRow(scenario.title, fontSize = 16.sp, cornerRadius = 16.dp, height = 52.dp, onClick = {
+            val title = stringResource(scenario.title)
+            val soon = stringResource(R.string.coming_soon, title)
+            ChevronRow(title, fontSize = 16.sp, cornerRadius = 16.dp, height = 52.dp, onClick = {
                 // Scenarios without a design yet report back so we can tell the user.
-                if (!onScenario(scenario)) scope.launch { snackbar.showSnackbar("${scenario.title} – coming soon") }
+                if (!onScenario(scenario)) scope.launch { snackbar.showSnackbar(soon) }
             })
         }
         SnackbarHost(snackbar)

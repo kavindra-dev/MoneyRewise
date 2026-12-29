@@ -1,5 +1,8 @@
 package com.developer.yunay.moneyrewise.ui.screens.onboarding
 
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
+import com.developer.yunay.moneyrewise.R
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.border
 import com.developer.yunay.moneyrewise.ui.theme.AccentOrange
@@ -41,12 +44,12 @@ import com.developer.yunay.moneyrewise.ui.theme.PrimaryNavy
 import com.developer.yunay.moneyrewise.ui.theme.TextPrimary
 import com.developer.yunay.moneyrewise.ui.theme.TextSecondary
 
-private data class Allocation(val percent: String, val title: String, val detail: String, val color: Color)
+private data class Allocation(val percent: String, @StringRes val title: Int, @StringRes val detail: Int, val color: Color)
 
 private val allocations = listOf(
-    Allocation("40%", "SAVE & GROW", "FD • SIP • Investments • Emergency fund", PlanSave),
-    Allocation("30%", "ESSENTIALS", "Rent • Bills • Groceries • Travel", PlanEssentials),
-    Allocation("30%", "YOUR BUFFER", "Outings • Shopping • Sudden plans", PlanBuffer),
+    Allocation("40%", R.string.plan_save_title, R.string.plan_save_detail, PlanSave),
+    Allocation("30%", R.string.plan_essentials_title, R.string.plan_essentials_detail, PlanEssentials),
+    Allocation("30%", R.string.plan_buffer_title, R.string.plan_buffer_detail, PlanBuffer),
 )
 
 /** Figma "06 40-30-30 Plan". */
@@ -56,15 +59,15 @@ fun PlanScreen(onContinue: () -> Unit, onCreateOwn: () -> Unit) {
         horizontalPadding = 28.dp,
         bottomAction = {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                PrimaryButton(text = "Continue", onClick = onContinue)
+                PrimaryButton(text = stringResource(R.string.action_continue), onClick = onContinue)
                 Spacer(Modifier.height(8.dp))
-                SecondaryTextButton(text = "I’ll create mine", onClick = onCreateOwn)
+                SecondaryTextButton(text = stringResource(R.string.plan_create_own), onClick = onCreateOwn)
             }
         }
     ) {
         Column(Modifier.padding(horizontal = 0.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Give your salary a simple plan", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-            Text("A beginner-friendly starting point. You can always customize it.", fontSize = 15.sp, color = TextSecondary)
+            Text(stringResource(R.string.plan_title), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Text(stringResource(R.string.plan_subtitle), fontSize = 15.sp, color = TextSecondary)
         }
         Spacer(Modifier.height(100.dp))
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) { allocations.forEach { AllocationCard(it) } }
@@ -86,8 +89,8 @@ private fun AllocationCard(item: Allocation) {
             }
             Spacer(Modifier.width(16.dp))
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(item.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
-                Text(item.detail, fontSize = 13.sp, color = TextSecondary)
+                Text(stringResource(item.title), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
+                Text(stringResource(item.detail), fontSize = 13.sp, color = TextSecondary)
             }
         }
     }

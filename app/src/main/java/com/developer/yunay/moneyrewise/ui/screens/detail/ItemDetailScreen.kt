@@ -1,5 +1,7 @@
 package com.developer.yunay.moneyrewise.ui.screens.detail
 
+import androidx.compose.ui.res.stringResource
+import com.developer.yunay.moneyrewise.ui.components.MessageToast
 import com.developer.yunay.moneyrewise.ui.components.ErrorToast
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
@@ -84,7 +86,7 @@ fun ItemDetailScreen(source: DetailSource, id: Long, onBack: () -> Unit) {
     val viewModel: ItemDetailViewModel = viewModel(key = "${source.name}/$id", factory = ItemDetailViewModel.factory(source, id))
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     ErrorToast(state.error, viewModel::errorShown)
-    ErrorToast(state.message, viewModel::messageShown)
+    MessageToast(state.message, viewModel::messageShown)
     ItemDetailContent(
         state.item,
         onBack,
@@ -116,14 +118,14 @@ fun ItemDetailContent(
     FormScreenLayout(
         spacing = 0.dp,
         bottomAction = if (goal != null) {
-            { PrimaryButton(text = "Add money", onClick = { addMoneyOpen = true }) }
+            { PrimaryButton(text = stringResource(R.string.add_money), onClick = { addMoneyOpen = true }) }
         } else null,
     ) {
         // Figma puts the arrow 8dp left of the cards' edge
         BackButton(onClick = onBack)
         Spacer(Modifier.height(20.dp))
         if (item == null) {
-            Text(if (isLoading) "Loading…" else "This item no longer exists.", fontSize = 14.sp, color = TextSecondary)
+            Text(stringResource(if (isLoading) R.string.loading else R.string.detail_missing), fontSize = 14.sp, color = TextSecondary)
             return@FormScreenLayout
         }
         Text(
@@ -137,7 +139,7 @@ fun ItemDetailContent(
         )
         Spacer(Modifier.height(10.dp))
         AppCard(Modifier.fillMaxWidth().heightIn(min = 94.dp), cornerRadius = 18.dp, contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 19.dp, bottom = 19.dp)) {
-            Text(item.date, fontSize = 14.sp, lineHeight = 18.sp, color = TextSecondary)
+            Text(item.date.ifBlank { stringResource(R.string.no_end_date) }, fontSize = 14.sp, lineHeight = 18.sp, color = TextSecondary)
             Spacer(Modifier.height(10.dp))
             Text(item.amount.toRupeesSpaced(), fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
         }
@@ -149,9 +151,9 @@ fun ItemDetailContent(
         }
         Spacer(Modifier.height(8.dp))
         AppCard(Modifier.fillMaxWidth().heightIn(min = 237.dp), cornerRadius = 18.dp, contentPadding = PaddingValues(start = 22.dp, end = 20.dp, top = 16.dp, bottom = 16.dp)) {
-            Text("Detail Notes", fontSize = 14.sp, lineHeight = 18.sp, color = TextSecondary)
+            Text(stringResource(R.string.detail_notes), fontSize = 14.sp, lineHeight = 18.sp, color = TextSecondary)
             Spacer(Modifier.height(10.dp))
-            if (item.notes.isBlank()) Text("No notes added.", fontSize = 18.sp, lineHeight = 24.sp, color = TextSecondary)
+            if (item.notes.isBlank()) Text(stringResource(R.string.detail_no_notes), fontSize = 18.sp, lineHeight = 24.sp, color = TextSecondary)
             else Text(item.notes, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
         }
     }
@@ -191,20 +193,20 @@ private fun RemoveContributionDialog(
         onDismissRequest = onDismiss,
         containerColor = SurfaceWhite,
         shape = RoundedCornerShape(18.dp),
-        title = { Text("Remove ${contribution.amount.toRupees()}?", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary) },
+        title = { Text(stringResource(R.string.remove_title, contribution.amount.toRupees()), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary) },
         text = {
             Text(
-                "This removes the ${contribution.amount.toRupees()} added on ${contribution.date} and lowers what's saved for $goalName. This can't be undone.",
+                stringResource(R.string.remove_message, contribution.amount.toRupees(), contribution.date, goalName),
                 fontSize = 14.sp, lineHeight = 20.sp, color = TextSecondary,
             )
         },
         confirmButton = {
             TextButton(onClick = onConfirm, enabled = !isBusy) {
-                Text(if (isBusy) "Removing…" else "Remove", fontWeight = FontWeight.Bold, color = if (isBusy) TextSecondary else DangerRed)
+                Text(stringResource(if (isBusy) R.string.action_removing else R.string.action_remove), fontWeight = FontWeight.Bold, color = if (isBusy) TextSecondary else DangerRed)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !isBusy) { Text("Cancel", color = TextSecondary) }
+            TextButton(onClick = onDismiss, enabled = !isBusy) { Text(stringResource(R.string.action_cancel), color = TextSecondary) }
         },
     )
 }
@@ -213,7 +215,7 @@ private fun RemoveContributionDialog(
 @Composable
 private fun GoalSavingsCard(goal: GoalSavings) {
     AppCard(Modifier.fillMaxWidth(), cornerRadius = 18.dp, contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 16.dp, bottom = 18.dp)) {
-        Text("Saved so far", fontSize = 14.sp, lineHeight = 18.sp, color = TextSecondary)
+        Text(stringResource(R.string.saved_so_far), fontSize = 14.sp, lineHeight = 18.sp, color = TextSecondary)
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -235,7 +237,7 @@ private fun GoalSavingsCard(goal: GoalSavings) {
         )
         Spacer(Modifier.height(10.dp))
         Text(
-            if (goal.remaining == 0L) "Goal reached. Well done!" else "${goal.remaining.toRupees()} left to reach ${goal.target.toRupees()}",
+            if (goal.remaining == 0L) stringResource(R.string.goal_reached) else stringResource(R.string.goal_left, goal.remaining.toRupees(), goal.target.toRupees()),
             fontSize = 13.sp, lineHeight = 16.sp, color = TextSecondary,
         )
     }
@@ -245,13 +247,13 @@ private fun GoalSavingsCard(goal: GoalSavings) {
 @Composable
 private fun ContributionHistoryCard(goal: GoalSavings, onRemove: (GoalContribution) -> Unit) {
     AppCard(Modifier.fillMaxWidth(), cornerRadius = 18.dp, contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 16.dp, bottom = 16.dp)) {
-        Text("Contribution history", fontSize = 14.sp, lineHeight = 18.sp, color = TextSecondary)
+        Text(stringResource(R.string.contribution_history), fontSize = 14.sp, lineHeight = 18.sp, color = TextSecondary)
         Spacer(Modifier.height(6.dp))
         val history = goal.history
         when {
-            history == null -> Text("Loading…", fontSize = 14.sp, color = TextSecondary, modifier = Modifier.padding(vertical = 6.dp))
+            history == null -> Text(stringResource(R.string.loading), fontSize = 14.sp, color = TextSecondary, modifier = Modifier.padding(vertical = 6.dp))
             history.isEmpty() && goal.savedAtStart == 0L ->
-                Text("No money added yet. Tap Add money to start.", fontSize = 14.sp, color = TextSecondary, modifier = Modifier.padding(vertical = 6.dp))
+                Text(stringResource(R.string.contribution_empty), fontSize = 14.sp, color = TextSecondary, modifier = Modifier.padding(vertical = 6.dp))
             else -> {
                 history.forEachIndexed { i, c ->
                     if (i > 0) HorizontalDivider(color = BorderLight)
@@ -259,7 +261,7 @@ private fun ContributionHistoryCard(goal: GoalSavings, onRemove: (GoalContributi
                 }
                 if (goal.savedAtStart > 0) {
                     if (history.isNotEmpty()) HorizontalDivider(color = BorderLight)
-                    ContributionRow("Saved when the goal was added", goal.savedAtStart.toRupees())
+                    ContributionRow(stringResource(R.string.saved_at_start), goal.savedAtStart.toRupees())
                 }
             }
         }
@@ -273,7 +275,7 @@ private fun ContributionRow(label: String, amount: String, onRemove: (() -> Unit
         Text(amount, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = SuccessGreen)
         if (onRemove != null) {
             IconButton(onClick = onRemove, modifier = Modifier.padding(start = 4.dp).size(36.dp)) {
-                Icon(painterResource(R.drawable.ic_delete), contentDescription = "Remove $amount from $label", tint = TextSecondary, modifier = Modifier.size(20.dp))
+                Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.remove_cd, amount, label), tint = TextSecondary, modifier = Modifier.size(20.dp))
             }
         }
     }

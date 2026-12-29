@@ -381,12 +381,12 @@ internal fun genderFromApi(value: String?): String =
 
 /** "2026-12-24" -> "24 Dec" */
 internal fun apiDateToShort(value: String): String = runCatching {
-    LocalDate.parse(value).format(DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH))
+    LocalDate.parse(value).format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))
 }.getOrDefault(value)
 
 /** "2026-12-25" -> "25 Dec, 2026" (Figma "Detail Screen") */
 internal fun apiDateToLong(value: String): String = runCatching {
-    LocalDate.parse(value).format(DateTimeFormatter.ofPattern("d MMM, yyyy", Locale.ENGLISH))
+    LocalDate.parse(value).format(DateTimeFormatter.ofPattern("d MMM, yyyy", Locale.getDefault()))
 }.getOrDefault(value)
 
 /** "2026-12-25" -> "25/12/2026" */

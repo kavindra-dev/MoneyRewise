@@ -1,5 +1,8 @@
 package com.developer.yunay.moneyrewise.ui.screens.incomeloss
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.developer.yunay.moneyrewise.R
 import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
 import com.developer.yunay.moneyrewise.ui.preview.PhonePreview
 import androidx.compose.ui.text.style.TextAlign
@@ -55,38 +58,38 @@ fun IncomeLossScreen(onBack: () -> Unit, viewModel: IncomeLossViewModel = viewMo
 fun IncomeLossContent(state: IncomeLossUiState, onMonths: (String) -> Unit, onCalculate: () -> Unit, onBack: () -> Unit) {
     FormScreenLayout(
         horizontalPadding = 20.dp,
-        bottomAction = { PrimaryButton(text = "Calculate", enabled = state.canCalculate, onClick = onCalculate, fontSize = 16.sp) }
+        bottomAction = { PrimaryButton(text = stringResource(R.string.action_calculate), enabled = state.canCalculate, onClick = onCalculate, fontSize = 16.sp) }
     ) {
         ScreenHeader(
-            title = "No income for certain months",
+            title = stringResource(R.string.incomeloss_title),
             titleSize = 20.sp,
             titleColor = AccentOrange,
             titleAlign = TextAlign.End,
-            subtitle = "Let’s see how long your emergency fund can protect you.",
+            subtitle = stringResource(R.string.incomeloss_subtitle),
             subtitleAlign = TextAlign.End,
             onBack = onBack,
         )
-        InlineAmountField(label = "Months", value = state.months, onValueChange = onMonths, prefix = null, placeholder = "3", minHeight = 60.dp)
+        InlineAmountField(label = stringResource(R.string.field_months), value = state.months, onValueChange = onMonths, prefix = null, placeholder = "3", minHeight = 60.dp)
         Spacer(Modifier.height(4.dp))
 
         AnimatedVisibility(visible = state.result != null, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
             state.result?.let { r ->
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    AmountCard("Essential monthly expenses", r.essentialMonthly.toRupees())
-                    AmountCard("${r.months}-month requirement", r.requirement.toRupees())
+                    AmountCard(stringResource(R.string.essential_monthly), r.essentialMonthly.toRupees())
+                    AmountCard(pluralStringResource(R.plurals.needed_for_months, r.months, r.months), r.requirement.toRupees())
                     if (r.shortfall > 0) {
                         AppCard(Modifier.fillMaxWidth(), containerColor = SubtleSurface) {
-                            Text("Shortfall ${r.shortfall.toRupees()}", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = InsightImpact)
+                            Text(stringResource(R.string.shortfall, r.shortfall.toRupees()), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = InsightImpact)
                             Spacer(Modifier.height(8.dp))
-                            Text("Your emergency fund covers about ${if (r.monthsCovered == 1) "1 month" else "${r.monthsCovered} months"}.", fontSize = 13.sp, color = TextPrimary)
+                            Text(pluralStringResource(R.plurals.fund_covers, r.monthsCovered, r.monthsCovered), fontSize = 13.sp, color = TextPrimary)
                             Spacer(Modifier.height(8.dp))
-                            Text("Next: build another ${r.shortfall.toRupees()}.", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            Text(stringResource(R.string.build_another, r.shortfall.toRupees()), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                         }
                     } else {
                         AppCard(Modifier.fillMaxWidth(), containerColor = SubtleSurface) {
-                            Text("You’re covered", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = SafeGreen)
+                            Text(stringResource(R.string.youre_covered), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = SafeGreen)
                             Spacer(Modifier.height(8.dp))
-                            Text("Your emergency fund covers about ${if (r.monthsCovered == 1) "1 month" else "${r.monthsCovered} months"}.", fontSize = 13.sp, color = TextPrimary)
+                            Text(pluralStringResource(R.plurals.fund_covers, r.monthsCovered, r.monthsCovered), fontSize = 13.sp, color = TextPrimary)
                         }
                     }
                 }

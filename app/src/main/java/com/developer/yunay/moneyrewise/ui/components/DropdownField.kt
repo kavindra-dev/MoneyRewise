@@ -1,5 +1,6 @@
 package com.developer.yunay.moneyrewise.ui.components
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -60,7 +61,7 @@ fun <T> DropdownField(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Select",
+    placeholder: String = stringResource(R.string.field_select),
     style: FieldStyle = FieldStyle.CardLarge,
 ) {
     val density = LocalDensity.current
@@ -141,7 +142,7 @@ private val OptionHeight: Dp = 48.dp
 private fun Chevron(up: Boolean) {
     Image(
         painterResource(R.drawable.img_chevron),
-        contentDescription = if (up) "Close" else "Open",
+        contentDescription = stringResource(if (up) R.string.action_close else R.string.action_open),
         modifier = Modifier.size(20.dp).rotate(if (up) 180f else 0f),
     )
 }

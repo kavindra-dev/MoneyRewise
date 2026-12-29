@@ -8,6 +8,11 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Typeface
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -25,8 +30,8 @@ object OtpNotifier {
     fun init(context: Context) {
         val ctx = context.applicationContext
         appContext = ctx
-        val channel = NotificationChannel(CHANNEL_ID, "Sign-in codes", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "Your MoneyRewise verification code"
+        val channel = NotificationChannel(CHANNEL_ID, ctx.getString(R.string.otp_channel_name), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = ctx.getString(R.string.otp_channel_description)
         }
         ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
@@ -39,7 +44,7 @@ object OtpNotifier {
     }
 
     /**
-     * Posts "Your MoneyRewise code is 123456". Returns false when it couldn't be shown
+     * Posts the sign-in code with a Copy button; it stays until the user dismisses it. Returns false when it couldn't be shown
      * (permission denied or notifications turned off), so the screen can show the code itself.
      */
     @SuppressLint("MissingPermission") // checked by canNotify()
@@ -50,14 +55,30 @@ object OtpNotifier {
         val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
         }
+        val detail = ctx.resources.getQuantityString(R.plurals.otp_notification_text, validMinutes, validMinutes) +
+            "\n" + ctx.getString(R.string.otp_notification_security)
+        // The code on its own line, large and bold, with the two detail lines under it.
+        val expanded = SpannableStringBuilder(code).apply {
+            setSpan(StyleSpan(Typeface.BOLD), 0, code.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(RelativeSizeSpan(1.4f), 0, code.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            append("\n").append(detail)
+        }
+        val copy = PendingIntent.getBroadcast(
+            ctx, 0,
+            Intent(ctx, CopyOtpReceiver::class.java).putExtra(CopyOtpReceiver.EXTRA_CODE, code),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
         val notification = NotificationCompat.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_otp)
-            .setContentTitle("Your MoneyRewise code is $code")
-            .setContentText("Enter it in the app to continue. It expires in $validMinutes minutes.")
+            .setContentTitle(ctx.getString(R.string.otp_notification_title))
+            .setContentText(code)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(expanded))
+            .addAction(0, ctx.getString(R.string.otp_copy), copy)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
-            .setAutoCancel(true)
-            .setTimeoutAfter(validMinutes * 60_000L)
+            // Stays in the shade until the user swipes it away; tapping or copying doesn't remove it.
+            .setAutoCancel(false)
+            .setOnlyAlertOnce(true)
             .apply {
                 if (open != null) setContentIntent(
                     PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -68,8 +89,4 @@ object OtpNotifier {
         return true
     }
 
-    /** Removes the code notification once it has been used. */
-    fun clear() {
-        appContext?.let { NotificationManagerCompat.from(it).cancel(NOTIFICATION_ID) }
-    }
 }

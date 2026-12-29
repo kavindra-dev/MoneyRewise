@@ -1,5 +1,8 @@
 package com.developer.yunay.moneyrewise.ui.screens.onboarding
 
+import androidx.compose.ui.res.stringResource
+import com.developer.yunay.moneyrewise.R
+import com.developer.yunay.moneyrewise.util.asString
 import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
 import com.developer.yunay.moneyrewise.ui.preview.PhonePreview
 import androidx.compose.ui.text.style.TextAlign
@@ -57,15 +60,15 @@ fun FinancialSetupContent(
         spacing = 16.dp,
         bottomAction = {
             PrimaryButton(
-                text = state.primaryLabel,
+                text = stringResource(state.primaryLabel),
                 enabled = state.canSubmit,
                 onClick = onPrimaryAction
             )
         }
     ) {
         ScreenHeader(
-            title = "Build your\nfinancial setup",
-            subtitle = "We'll use 40–30–30 as a starting point\nand compare it with your real numbers.",
+            title = stringResource(R.string.setup_title),
+            subtitle = stringResource(R.string.setup_subtitle),
             onBack = onBack,
             titleAlign = TextAlign.End,
             subtitleAlign = TextAlign.Center,
@@ -79,14 +82,14 @@ fun FinancialSetupContent(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     InlineAmountField(
-                        label = field.label,
+                        label = stringResource(field.label),
                         value = state.values[field].orEmpty(),
                         onValueChange = { onValueChange(field, it) },
                     )
                 }
             }
         }
-        state.allocationHint?.let { Text(it, fontSize = 13.sp, color = WarningAmber) }
+        state.allocationHint?.let { Text(it.asString(), fontSize = 13.sp, color = WarningAmber) }
     }
 }
 

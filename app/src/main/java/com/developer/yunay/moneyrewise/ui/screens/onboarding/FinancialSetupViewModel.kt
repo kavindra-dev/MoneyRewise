@@ -1,5 +1,10 @@
 package com.developer.yunay.moneyrewise.ui.screens.onboarding
 
+import androidx.annotation.StringRes
+import com.developer.yunay.moneyrewise.R
+import com.developer.yunay.moneyrewise.util.UiText
+import com.developer.yunay.moneyrewise.util.uiText
+import com.developer.yunay.moneyrewise.util.toRupees
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,14 +18,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class SetupField(val label: String) {
-    MonthlySalary("Monthly salary"),
-    CurrentBalance("Current balance"),
-    SaveGrowTarget("Save & Grow target"),
-    EssentialTarget("Essential target"),
-    BufferTarget("Buffer target"),
-    ExistingSavings("Existing savings"),
-    ExistingDebt("Existing debt"),
+enum class SetupField(@StringRes val label: Int) {
+    MonthlySalary(R.string.setup_monthly_salary),
+    CurrentBalance(R.string.setup_current_balance),
+    SaveGrowTarget(R.string.setup_save_grow_target),
+    EssentialTarget(R.string.setup_essentials_target),
+    BufferTarget(R.string.setup_buffer_target),
+    ExistingSavings(R.string.setup_existing_savings),
+    ExistingDebt(R.string.setup_existing_debt),
 }
 
 data class FinancialSetupUiState(
@@ -39,20 +44,20 @@ data class FinancialSetupUiState(
             listOf(SetupField.MonthlySalary, SetupField.CurrentBalance)
         else SetupField.entries
 
-    val primaryLabel: String get() = if (mode == SetupMode.RECOMMENDED && !targetsRevealed) "Submit" else "Save"
+    @get:StringRes val primaryLabel: Int get() = if (mode == SetupMode.RECOMMENDED && !targetsRevealed) R.string.setup_show_plan else R.string.action_save
 
     val canSubmit: Boolean get() = amount(SetupField.MonthlySalary) > 0 && !isBusy
 
     /** Shown in custom/edit mode when the three targets don't add up to the salary. */
-    val allocationHint: String?
+    val allocationHint: UiText?
         get() {
             if (visibleFields.size < SetupField.entries.size) return null
             val total = amount(SetupField.SaveGrowTarget) + amount(SetupField.EssentialTarget) + amount(SetupField.BufferTarget)
             val salary = amount(SetupField.MonthlySalary)
             return when {
                 salary == 0L -> null
-                total > salary -> "Your targets are more than your salary."
-                total < salary -> "₹${salary - total} of your salary is not allocated yet."
+                total > salary -> uiText(R.string.setup_over_salary)
+                total < salary -> uiText(R.string.setup_unallocated, (salary - total).toRupees())
                 else -> null
             }
         }

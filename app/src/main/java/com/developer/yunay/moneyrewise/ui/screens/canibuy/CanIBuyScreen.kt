@@ -1,5 +1,7 @@
 package com.developer.yunay.moneyrewise.ui.screens.canibuy
 
+import androidx.compose.ui.res.stringResource
+import com.developer.yunay.moneyrewise.R
 import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
 import com.developer.yunay.moneyrewise.ui.preview.PhonePreview
 import androidx.compose.ui.text.style.TextAlign
@@ -63,11 +65,11 @@ fun CanIBuyContent(
 ) {
     FormScreenLayout(
         horizontalPadding = 20.dp,
-        bottomAction = { PrimaryButton(text = "Check Status", enabled = state.canCheck, onClick = onCheck, fontSize = 16.sp) }
+        bottomAction = { PrimaryButton(text = stringResource(R.string.canibuy_check), enabled = state.canCheck, onClick = onCheck, fontSize = 16.sp) }
     ) {
         ScreenHeader(
-            title = "I buy this?",
-            subtitle = "We'll check the purchase against your real commitments.",
+            title = stringResource(R.string.canibuy_title),
+            subtitle = stringResource(R.string.canibuy_subtitle),
             onBack = onBack,
             titleAlign = TextAlign.End,
             subtitleAlign = if (state.result == null) TextAlign.End else TextAlign.Start,
@@ -75,9 +77,9 @@ fun CanIBuyContent(
         Spacer(Modifier.height(4.dp))
         // Orange values while typing (13 Can I Buy), dark once the status is shown (13 Can I Buy2).
         val valueColor = if (state.result == null) AccentOrange else TextPrimary
-        LabeledTextField(label = "Item Name", value = state.itemName, onValueChange = onItemName, placeholder = "Headphones", valueColor = valueColor)
+        LabeledTextField(label = stringResource(R.string.field_item_name), value = state.itemName, onValueChange = onItemName, placeholder = stringResource(R.string.field_item_name_placeholder), valueColor = valueColor)
         LabeledTextField(
-            label = "Item Cost",
+            label = stringResource(R.string.field_item_cost),
             value = state.itemCost,
             onValueChange = onItemCost,
             placeholder = "₹12,000",
@@ -89,13 +91,13 @@ fun CanIBuyContent(
         AnimatedVisibility(visible = state.result != null, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
             state.result?.let { result ->
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Your Purchase Status :", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Text(stringResource(R.string.canibuy_result_title), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                     AppCard(Modifier.fillMaxWidth()) {
-                        Text("Safe to spend", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                        Text(stringResource(R.string.safe_to_spend), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                         Spacer(Modifier.height(8.dp))
                         Text(result.safeToSpend.toRupees(), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = SafeGreen)
                         Spacer(Modifier.height(8.dp))
-                        Text("After purchase: ${result.afterPurchase.toRupees()}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary)
+                        Text(stringResource(R.string.after_purchase, result.afterPurchase.toRupees()), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary)
                     }
                     val (title, message, color, _) = verdictCopy(result)
                     AppCard(Modifier.fillMaxWidth(), cornerRadius = 18.dp) {
@@ -111,10 +113,11 @@ fun CanIBuyContent(
 
 private data class VerdictCopy(val title: String, val message: String, val color: Color, val container: Color)
 
+@Composable
 private fun verdictCopy(r: PurchaseResult) = when (r.verdict) {
-    PurchaseVerdict.GO_AHEAD -> VerdictCopy("Go ahead", "You can buy it and still cover bills of ${r.upcomingBills.toRupees()}.", SafeGreen, SuccessContainer)
-    PurchaseVerdict.WAIT -> VerdictCopy("Wait a little", "You can buy it, but bills of ${r.upcomingBills.toRupees()} are still coming.", WaitAmber, WarningContainer)
-    PurchaseVerdict.NOT_NOW -> VerdictCopy("Not right now", "This is more than you can safely spend this month.", InsightImpact, DangerContainer)
+    PurchaseVerdict.GO_AHEAD -> VerdictCopy(stringResource(R.string.verdict_go), stringResource(R.string.verdict_go_message, r.upcomingBills.toRupees()), SafeGreen, SuccessContainer)
+    PurchaseVerdict.WAIT -> VerdictCopy(stringResource(R.string.verdict_wait), stringResource(R.string.verdict_wait_message, r.upcomingBills.toRupees()), WaitAmber, WarningContainer)
+    PurchaseVerdict.NOT_NOW -> VerdictCopy(stringResource(R.string.verdict_not_now), stringResource(R.string.verdict_not_now_message), InsightImpact, DangerContainer)
 }
 
 @PhonePreview
