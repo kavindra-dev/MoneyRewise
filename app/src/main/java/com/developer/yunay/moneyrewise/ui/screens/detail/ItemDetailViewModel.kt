@@ -33,7 +33,7 @@ data class ItemDetailUiState(
     val isAddingMoney: Boolean = false,
     /** "₹2,000 added to Trip to GOA", shown once after money was added. */
     val message: UiText? = null,
-    /** True while a spend is being deleted. */
+    /** True while a spend is being deleted or a bill marked as paid. */
     val isDeleting: Boolean = false,
 )
 
@@ -62,7 +62,7 @@ class ItemDetailViewModel(
         }
         DetailSource.Bill -> repository.bills.map { bills ->
             bills.firstOrNull { it.id == id }
-                ?.let { ItemDetail(it.name, "Due date", it.longDate, "Amount", it.amount, "") }
+                ?.let { ItemDetail(it.name, "Due date", it.longDate, "Amount", it.amount, "", monthly = it.monthly, overdue = it.isOverdue) }
         }
     }
 
@@ -130,6 +130,21 @@ class ItemDetailViewModel(
             try {
                 repository.deleteSpend(id)
                 onDeleted()
+            } catch (e: Exception) {
+                error.value = e.message
+            }
+            deleting.value = false
+        }
+    }
+
+    /** "Mark as paid" on a bill, then [onPaid] (leaves the screen; a monthly bill comes back next month). */
+    fun payBill(onPaid: () -> Unit) {
+        if (source != DetailSource.Bill || deleting.value) return
+        deleting.value = true
+        viewModelScope.launch {
+            try {
+                repository.payBill(id)
+                onPaid()
             } catch (e: Exception) {
                 error.value = e.message
             }

@@ -41,7 +41,7 @@ interface ApiService {
 
     // 08 Home / 09 Spending
     @GET("home")
-    suspend fun home(): ApiEnvelope<HomeDto>
+    suspend fun home(@Query("month") month: String? = null): ApiEnvelope<HomeDto>
 
     @GET("spending")
     suspend fun spending(@Query("month") month: String? = null): ApiEnvelope<SpendingDto>
@@ -68,6 +68,25 @@ interface ApiService {
 
     @POST("bills")
     suspend fun addBill(@Body body: Map<String, @JvmSuppressWildcards Any>): ApiEnvelope<BillDto>
+
+    /** Marks a bill paid; a monthly bill gets next month's copy. */
+    @POST("bills/{id}/pay")
+    suspend fun payBill(@Path("id") id: Long): ApiEnvelope<Any?>
+
+    // Recurring spends ("Repeat every month")
+    @GET("recurring")
+    suspend fun recurring(): ApiEnvelope<RecurringListDto>
+
+    /** {spend_for, amount, start_date: "DD/MM/YYYY", spend_type?, note?} */
+    @POST("recurring")
+    suspend fun addRecurring(@Body body: Map<String, @JvmSuppressWildcards Any>): ApiEnvelope<RecurringDto>
+
+    /** {active?: Boolean, amount?, spend_for?, note?} */
+    @PUT("recurring/{id}")
+    suspend fun updateRecurring(@Path("id") id: Long, @Body body: Map<String, @JvmSuppressWildcards Any>): ApiEnvelope<RecurringDto>
+
+    @DELETE("recurring/{id}")
+    suspend fun deleteRecurring(@Path("id") id: Long): ApiEnvelope<Any?>
 
     // 11 Goals
     @GET("goals")

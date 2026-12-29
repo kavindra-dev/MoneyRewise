@@ -54,6 +54,8 @@ enum class ProfileItem(@StringRes val title: Int) {
     PersonalInfo(R.string.profile_personal_info),
     FinancialPlan(R.string.profile_financial_plan),
     UpcomingBills(R.string.profile_bills),
+    MonthlyReport(R.string.report_title),
+    Recurring(R.string.recurring_title),
     Notifications(R.string.profile_notifications),
     Language(R.string.profile_language),
     Privacy(R.string.profile_privacy),

@@ -78,6 +78,21 @@ data class Bill(
     val id: Long = 0,
     /** "10 Jan, 2027", for the detail screen. */
     val longDate: String = date,
+    /** True for a bill that comes back every month. */
+    val monthly: Boolean = false,
+    val isOverdue: Boolean = false,
+)
+
+/** A spend added automatically every month ("Repeat every month"). */
+data class RecurringSpend(
+    val id: Long,
+    val spendFor: String,
+    val amount: Long,
+    val dayOfMonth: Int,
+    /** "5 Jan, 2027" */
+    val nextDate: String,
+    val active: Boolean,
+    val category: String = "",
 )
 
 data class Goal(
@@ -135,3 +150,25 @@ data class HomeSummary(
 
 /** Where the app goes after sign-in or on launch, from the API's `next_step`. */
 enum class NextStep { PERSONAL_DETAILS, FINANCIAL_PLAN, HOME }
+
+/** One month for the Monthly report: what came in, where it went and how it compares with the plan. */
+data class MonthReport(
+    val month: java.time.YearMonth,
+    val income: Long,
+    val essentials: Long,
+    val spending: Long,
+    val savings: Long,
+    val leftOver: Long,
+    val onTrack: Boolean,
+    val saveTarget: Long,
+    val essentialsTarget: Long,
+    val bufferTarget: Long,
+    /** Up to three (category name, amount), biggest first. */
+    val topCategories: List<Pair<String, Long>>,
+    /** Essentials + everyday spending in the month before; null when it couldn't be loaded. */
+    val previousSpent: Long?,
+    val previousSaved: Long?,
+) {
+    val spent: Long get() = essentials + spending
+    val hasData: Boolean get() = spent > 0 || savings > 0
+}

@@ -268,16 +268,11 @@
     <string name="incomeloss_title">No income for a few months</string>
     <string name="incomeloss_subtitle">Let’s estimate how long your savings can cover your essentials and everyday spending.</string>
     <string name="field_months">Months</string>
-    <string name="essential_monthly">Essential monthly expenses</string>
     <plurals name="needed_for_months">
         <item quantity="one">Needed for %d month</item>
         <item quantity="other">Needed for %d months</item>
     </plurals>
     <string name="shortfall">Shortfall: %1$s</string>
-    <plurals name="fund_covers">
-        <item quantity="one">Your emergency fund covers about %d month.</item>
-        <item quantity="other">Your emergency fund covers about %d months.</item>
-    </plurals>
     <string name="build_another">Next step: save another %1$s.</string>
     <string name="youre_covered">You’re covered</string>
 
@@ -345,5 +340,60 @@
     <plurals name="incomeloss_essentials_only">
         <item quantity="one">If you cut back to essentials only, it could last about %d month.</item>
         <item quantity="other">If you cut back to essentials only, it could last about %d months.</item>
+    </plurals>
+
+    <!-- Bill reminders, recurring spends, monthly report -->
+    <string name="field_repeat_spend">Repeat every month</string>
+    <string name="field_repeat_spend_hint">We’ll add this spend on the same day every month.</string>
+    <string name="field_repeat_bill_hint">When you mark it as paid, we’ll add next month’s bill.</string>
+    <string name="bill_repeats_monthly">Repeats every month</string>
+    <string name="bill_overdue">Overdue</string>
+    <string name="bill_mark_paid">Mark as paid</string>
+    <string name="bill_marking_paid">Saving…</string>
+    <string name="bill_paid_done">Bill marked as paid</string>
+    <string name="reminder_channel_bills">Bill reminders</string>
+    <string name="reminder_channel_bills_description">Reminders before a bill is due</string>
+    <string name="reminder_channel_report">Monthly report</string>
+    <string name="reminder_bill_overdue_title">%1$s is overdue</string>
+    <string name="reminder_bill_today_title">%1$s is due today</string>
+    <string name="reminder_bill_text">%1$s · due %2$s</string>
+    <string name="report_ready_title">Your %1$s report is ready</string>
+    <string name="report_ready_text">See how much you saved and where your money went.</string>
+    <string name="recurring_title">Recurring spends</string>
+    <string name="recurring_subtitle">Spends we add for you every month</string>
+    <string name="recurring_add">Add a recurring spend</string>
+    <string name="recurring_empty">No recurring spends yet. Turn on “Repeat every month” when you add a spend such as rent or a subscription.</string>
+    <string name="recurring_every_month">Every month on day %1$d</string>
+    <string name="recurring_next">next %1$s</string>
+    <string name="recurring_paused">Paused</string>
+    <string name="recurring_delete_title">Stop “%1$s”?</string>
+    <string name="recurring_delete_message">We won’t add it any more. Spends already added will stay.</string>
+    <string name="recurring_stop">Stop</string>
+    <string name="report_title">Monthly report</string>
+    <string name="report_subtitle">How your month went</string>
+    <string name="report_prev_month_cd">Previous month</string>
+    <string name="report_next_month_cd">Next month</string>
+    <string name="report_empty">Nothing was recorded for %1$s.</string>
+    <string name="report_on_track">You stayed on track</string>
+    <string name="report_off_track">This month went over plan</string>
+    <string name="report_saved_line">You saved %1$s, %2$d%% of your income.</string>
+    <string name="report_in_progress">This month isn’t over yet, so these numbers will change.</string>
+    <string name="report_summary">Summary</string>
+    <string name="report_saved">Saved</string>
+    <string name="report_left_over">Left over</string>
+    <string name="report_plan_vs_actual">Plan vs actual</string>
+    <string name="report_top_categories">Where most of it went</string>
+    <string name="report_share_of_spent">%1$d%% of what you spent</string>
+    <string name="report_vs_last_month">Compared with last month</string>
+    <string name="report_spent_same">You spent about the same as last month.</string>
+    <string name="report_spent_more">You spent %1$s more than last month.</string>
+    <string name="report_spent_less">You spent %1$s less than last month. Well done!</string>
+    <string name="report_saved_more">You saved %1$s more.</string>
+    <string name="report_saved_less">You saved %1$s less.</string>
+    <string name="report_share">Share report</string>
+    <string name="report_share_text">My MoneyRewise report for %1$s\nIncome: %2$s\nSpent: %3$s\nSaved: %4$s\nLeft over: %5$s</string>
+    <plurals name="reminder_bill_soon_title">
+        <item quantity="one">%1$s is due tomorrow</item>
+        <item quantity="other">%1$s is due in %2$d days</item>
     </plurals>
 </resources>

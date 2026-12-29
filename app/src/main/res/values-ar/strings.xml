@@ -217,7 +217,6 @@
     <string name="incomeloss_title">بلا دخل لبضعة أشهر</string>
     <string name="incomeloss_subtitle">لنقدّر المدة التي يمكن أن تغطي فيها مدخراتك نفقاتك الأساسية واليومية.</string>
     <string name="field_months">الأشهر</string>
-    <string name="essential_monthly">النفقات الأساسية الشهرية</string>
     <string name="shortfall">العجز: %1$s</string>
     <string name="build_another">الخطوة التالية: ادّخر %1$s إضافية.</string>
     <string name="youre_covered">أنت في أمان</string>
@@ -263,6 +262,55 @@
     <string name="incomeloss_total_available">إجمالي المتاح</string>
     <string name="incomeloss_lasts_less">بمستوى إنفاقك المعتاد، لن يكفيك مالك شهرًا كاملًا.</string>
     <string name="incomeloss_pause_tip">نصيحة: أوقف الادخار والاستثمار الجديد مؤقتًا حتى يعود دخلك، وقدّم النفقات الأساسية أولًا.</string>
+    <string name="field_repeat_spend">التكرار كل شهر</string>
+    <string name="field_repeat_spend_hint">سنضيف هذا المصروف في اليوم نفسه من كل شهر.</string>
+    <string name="field_repeat_bill_hint">عند تحديدها كمدفوعة، سنضيف فاتورة الشهر التالي.</string>
+    <string name="bill_repeats_monthly">تتكرر كل شهر</string>
+    <string name="bill_overdue">متأخرة</string>
+    <string name="bill_mark_paid">تحديد كمدفوعة</string>
+    <string name="bill_marking_paid">جارٍ الحفظ…</string>
+    <string name="bill_paid_done">تم تحديد الفاتورة كمدفوعة</string>
+    <string name="reminder_channel_bills">تذكيرات الفواتير</string>
+    <string name="reminder_channel_bills_description">تذكيرات قبل موعد استحقاق الفاتورة</string>
+    <string name="reminder_channel_report">التقرير الشهري</string>
+    <string name="reminder_bill_overdue_title">فاتورة %1$s متأخرة</string>
+    <string name="reminder_bill_today_title">فاتورة %1$s مستحقة اليوم</string>
+    <string name="reminder_bill_text">%1$s · تاريخ الاستحقاق %2$s</string>
+    <string name="report_ready_title">تقريرك لشهر %1$s جاهز</string>
+    <string name="report_ready_text">اطّلع على مقدار ما ادّخرته وأين ذهبت أموالك.</string>
+    <string name="recurring_title">المصروفات المتكررة</string>
+    <string name="recurring_subtitle">مصروفات نضيفها لك كل شهر</string>
+    <string name="recurring_add">إضافة مصروف متكرر</string>
+    <string name="recurring_empty">لا توجد مصروفات متكررة بعد. فعّل «التكرار كل شهر» عند إضافة مصروف مثل الإيجار أو اشتراك.</string>
+    <string name="recurring_every_month">كل شهر في اليوم %1$d</string>
+    <string name="recurring_next">التالي: %1$s</string>
+    <string name="recurring_paused">متوقف مؤقتًا</string>
+    <string name="recurring_delete_title">إيقاف «%1$s»؟</string>
+    <string name="recurring_delete_message">لن نضيفه بعد الآن. ستبقى المصروفات التي أُضيفت سابقًا.</string>
+    <string name="recurring_stop">إيقاف</string>
+    <string name="report_title">التقرير الشهري</string>
+    <string name="report_subtitle">كيف كان شهرك</string>
+    <string name="report_prev_month_cd">الشهر السابق</string>
+    <string name="report_next_month_cd">الشهر التالي</string>
+    <string name="report_empty">لم يُسجَّل أي شيء في %1$s.</string>
+    <string name="report_on_track">التزمت بخطتك</string>
+    <string name="report_off_track">تجاوزت الخطة هذا الشهر</string>
+    <string name="report_saved_line">ادّخرت %1$s، أي %2$d%% من دخلك.</string>
+    <string name="report_in_progress">لم ينتهِ هذا الشهر بعد، لذا ستتغير هذه الأرقام.</string>
+    <string name="report_summary">الملخص</string>
+    <string name="report_saved">المدّخر</string>
+    <string name="report_left_over">المتبقي</string>
+    <string name="report_plan_vs_actual">الخطة مقابل الفعلي</string>
+    <string name="report_top_categories">أين ذهب معظم المال</string>
+    <string name="report_share_of_spent">%1$d%% مما أنفقته</string>
+    <string name="report_vs_last_month">مقارنةً بالشهر الماضي</string>
+    <string name="report_spent_same">أنفقت تقريبًا المبلغ نفسه الذي أنفقته الشهر الماضي.</string>
+    <string name="report_spent_more">أنفقت %1$s أكثر من الشهر الماضي.</string>
+    <string name="report_spent_less">أنفقت %1$s أقل من الشهر الماضي. أحسنت!</string>
+    <string name="report_saved_more">ادّخرت %1$s أكثر.</string>
+    <string name="report_saved_less">ادّخرت %1$s أقل.</string>
+    <string name="report_share">مشاركة التقرير</string>
+    <string name="report_share_text">تقريري من MoneyRewise لشهر %1$s\nالدخل: %2$s\nالمصروفات: %3$s\nالمدّخرات: %4$s\nالمتبقي: %5$s</string>
     <plurals name="otp_notification_text">
         <item quantity="zero">أدخله في التطبيق للمتابعة. تنتهي صلاحيته بعد %d دقيقة.</item>
         <item quantity="one">أدخله في التطبيق للمتابعة. تنتهي صلاحيته بعد دقيقة واحدة.</item>
@@ -286,14 +334,6 @@
         <item quantity="few">المطلوب لـ %d أشهر</item>
         <item quantity="many">المطلوب لـ %d شهرًا</item>
         <item quantity="other">المطلوب لـ %d شهر</item>
-    </plurals>
-    <plurals name="fund_covers">
-        <item quantity="zero">يغطي صندوق الطوارئ لديك نحو %d شهر.</item>
-        <item quantity="one">يغطي صندوق الطوارئ لديك نحو شهر واحد.</item>
-        <item quantity="two">يغطي صندوق الطوارئ لديك نحو شهرين.</item>
-        <item quantity="few">يغطي صندوق الطوارئ لديك نحو %d أشهر.</item>
-        <item quantity="many">يغطي صندوق الطوارئ لديك نحو %d شهرًا.</item>
-        <item quantity="other">يغطي صندوق الطوارئ لديك نحو %d شهر.</item>
     </plurals>
     <plurals name="row_saved_in_months">
         <item quantity="zero">المدّخر خلال %d شهر</item>
@@ -334,5 +374,13 @@
         <item quantity="few">إذا اقتصرت على الأساسيات، فقد يكفيك نحو %d أشهر.</item>
         <item quantity="many">إذا اقتصرت على الأساسيات، فقد يكفيك نحو %d شهرًا.</item>
         <item quantity="other">إذا اقتصرت على الأساسيات، فقد يكفيك نحو %d شهر.</item>
+    </plurals>
+    <plurals name="reminder_bill_soon_title">
+        <item quantity="zero">فاتورة %1$s مستحقة اليوم</item>
+        <item quantity="one">فاتورة %1$s مستحقة غدًا</item>
+        <item quantity="two">فاتورة %1$s مستحقة بعد يومين</item>
+        <item quantity="few">فاتورة %1$s مستحقة بعد %2$d أيام</item>
+        <item quantity="many">فاتورة %1$s مستحقة بعد %2$d يومًا</item>
+        <item quantity="other">فاتورة %1$s مستحقة بعد %2$d يوم</item>
     </plurals>
 </resources>

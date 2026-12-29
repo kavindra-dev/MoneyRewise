@@ -217,7 +217,6 @@
     <string name="incomeloss_title">Sin ingresos por unos meses</string>
     <string name="incomeloss_subtitle">Calculemos cuánto tiempo pueden cubrir tus ahorros los gastos esenciales y del día a día.</string>
     <string name="field_months">Meses</string>
-    <string name="essential_monthly">Gastos esenciales mensuales</string>
     <string name="shortfall">Faltante: %1$s</string>
     <string name="build_another">Siguiente paso: ahorra %1$s más.</string>
     <string name="youre_covered">Tienes cobertura</string>
@@ -263,6 +262,55 @@
     <string name="incomeloss_total_available">Total disponible</string>
     <string name="incomeloss_lasts_less">Con tu gasto habitual, tu dinero duraría menos de un mes.</string>
     <string name="incomeloss_pause_tip">Consejo: pausa los nuevos ahorros e inversiones hasta que vuelvan tus ingresos y prioriza lo esencial.</string>
+    <string name="field_repeat_spend">Repetir cada mes</string>
+    <string name="field_repeat_spend_hint">Añadiremos este gasto el mismo día de cada mes.</string>
+    <string name="field_repeat_bill_hint">Cuando la marques como pagada, añadiremos la factura del mes siguiente.</string>
+    <string name="bill_repeats_monthly">Se repite cada mes</string>
+    <string name="bill_overdue">Vencida</string>
+    <string name="bill_mark_paid">Marcar como pagada</string>
+    <string name="bill_marking_paid">Guardando…</string>
+    <string name="bill_paid_done">Factura marcada como pagada</string>
+    <string name="reminder_channel_bills">Recordatorios de facturas</string>
+    <string name="reminder_channel_bills_description">Avisos antes de que venza una factura</string>
+    <string name="reminder_channel_report">Informe mensual</string>
+    <string name="reminder_bill_overdue_title">%1$s está vencida</string>
+    <string name="reminder_bill_today_title">%1$s vence hoy</string>
+    <string name="reminder_bill_text">%1$s · vence el %2$s</string>
+    <string name="report_ready_title">Tu informe de %1$s está listo</string>
+    <string name="report_ready_text">Mira cuánto ahorraste y en qué se fue tu dinero.</string>
+    <string name="recurring_title">Gastos recurrentes</string>
+    <string name="recurring_subtitle">Gastos que añadimos por ti cada mes</string>
+    <string name="recurring_add">Añadir un gasto recurrente</string>
+    <string name="recurring_empty">Aún no tienes gastos recurrentes. Activa «Repetir cada mes» al añadir un gasto como el alquiler o una suscripción.</string>
+    <string name="recurring_every_month">Cada mes, el día %1$d</string>
+    <string name="recurring_next">próximo: %1$s</string>
+    <string name="recurring_paused">En pausa</string>
+    <string name="recurring_delete_title">¿Detener «%1$s»?</string>
+    <string name="recurring_delete_message">No lo añadiremos más. Los gastos ya añadidos se mantienen.</string>
+    <string name="recurring_stop">Detener</string>
+    <string name="report_title">Informe mensual</string>
+    <string name="report_subtitle">Cómo te fue este mes</string>
+    <string name="report_prev_month_cd">Mes anterior</string>
+    <string name="report_next_month_cd">Mes siguiente</string>
+    <string name="report_empty">No hay nada registrado en %1$s.</string>
+    <string name="report_on_track">Cumpliste tu plan</string>
+    <string name="report_off_track">Este mes te pasaste del plan</string>
+    <string name="report_saved_line">Ahorraste %1$s, el %2$d %% de tus ingresos.</string>
+    <string name="report_in_progress">Este mes aún no ha terminado, así que estas cifras cambiarán.</string>
+    <string name="report_summary">Resumen</string>
+    <string name="report_saved">Ahorrado</string>
+    <string name="report_left_over">Te queda</string>
+    <string name="report_plan_vs_actual">Plan frente a real</string>
+    <string name="report_top_categories">En qué gastaste más</string>
+    <string name="report_share_of_spent">%1$d %% de lo que gastaste</string>
+    <string name="report_vs_last_month">Comparado con el mes pasado</string>
+    <string name="report_spent_same">Gastaste más o menos lo mismo que el mes pasado.</string>
+    <string name="report_spent_more">Gastaste %1$s más que el mes pasado.</string>
+    <string name="report_spent_less">Gastaste %1$s menos que el mes pasado. ¡Bien hecho!</string>
+    <string name="report_saved_more">Ahorraste %1$s más.</string>
+    <string name="report_saved_less">Ahorraste %1$s menos.</string>
+    <string name="report_share">Compartir informe</string>
+    <string name="report_share_text">Mi informe de MoneyRewise de %1$s\nIngresos: %2$s\nGastos: %3$s\nAhorro: %4$s\nTe queda: %5$s</string>
     <plurals name="otp_notification_text">
         <item quantity="one">Ingrésalo en la app para continuar. Vence en %d minuto.</item>
         <item quantity="many">Ingrésalo en la app para continuar. Vence en %d minutos.</item>
@@ -277,11 +325,6 @@
         <item quantity="one">Necesario para %d mes</item>
         <item quantity="many">Necesario para %d meses</item>
         <item quantity="other">Necesario para %d meses</item>
-    </plurals>
-    <plurals name="fund_covers">
-        <item quantity="one">Tu fondo de emergencia cubre aproximadamente %d mes.</item>
-        <item quantity="many">Tu fondo de emergencia cubre aproximadamente %d meses.</item>
-        <item quantity="other">Tu fondo de emergencia cubre aproximadamente %d meses.</item>
     </plurals>
     <plurals name="row_saved_in_months">
         <item quantity="one">Ahorrado en %d mes</item>
@@ -307,5 +350,10 @@
         <item quantity="one">Si te limitas a lo esencial, podría durar unos %d mes.</item>
         <item quantity="many">Si te limitas a lo esencial, podría durar unos %d meses.</item>
         <item quantity="other">Si te limitas a lo esencial, podría durar unos %d meses.</item>
+    </plurals>
+    <plurals name="reminder_bill_soon_title">
+        <item quantity="one">%1$s vence mañana</item>
+        <item quantity="many">%1$s vence en %2$d días</item>
+        <item quantity="other">%1$s vence en %2$d días</item>
     </plurals>
 </resources>

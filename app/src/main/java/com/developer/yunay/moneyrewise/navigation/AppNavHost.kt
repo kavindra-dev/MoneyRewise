@@ -1,5 +1,10 @@
 package com.developer.yunay.moneyrewise.navigation
 
+import com.developer.yunay.moneyrewise.ui.screens.recurring.RecurringScreen
+import com.developer.yunay.moneyrewise.ui.screens.report.MonthlyReportScreen
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.developer.yunay.moneyrewise.ui.screens.detail.DetailSource
 import com.developer.yunay.moneyrewise.ui.screens.detail.ItemDetailScreen
 import com.developer.yunay.moneyrewise.ui.screens.spending.SpendingDetailScreen
@@ -51,6 +56,16 @@ import com.developer.yunay.moneyrewise.ui.screens.start.StartScreen
 import com.developer.yunay.moneyrewise.ui.screens.welcome.WelcomeScreen
 
 private const val ANIM_MS = 350
+
+/** Screens before the app proper: a notification's screen waits until these are past. */
+private val PRE_SIGN_IN_ROUTES = setOf(
+    Routes.START, Routes.SPLASH, Routes.WELCOME, Routes.SIGN_IN, Routes.OTP, Routes.PERSONAL_DETAILS, Routes.PLAN, Routes.SETUP,
+)
+
+/** The route a tapped notification asked for (set by MainActivity). */
+object PendingOpen {
+    val route = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+}
 private val tabRoutes = setOf(Routes.HOME, Routes.SPENDING, Routes.GOALS, Routes.SIMULATOR, Routes.PROFILE)
 
 @Composable
@@ -59,6 +74,18 @@ fun AppNavHost(modifier: Modifier = Modifier, navController: NavHostController =
     LaunchedEffect(navController) {
         ApiClient.sessionExpired.collect {
             navController.navigate(Routes.SIGN_IN) { popUpTo(navController.graph.id) { inclusive = true } }
+        }
+    }
+    // A reminder was tapped (bill, monthly report): open its screen once the user is signed in
+    // and past the launch screens.
+    val pending by PendingOpen.route.collectAsState()
+    val current by navController.currentBackStackEntryAsState()
+    LaunchedEffect(pending, current?.destination?.route) {
+        val route = pending ?: return@LaunchedEffect
+        val at = current?.destination?.route ?: return@LaunchedEffect
+        if (ApiClient.isSignedIn && at !in PRE_SIGN_IN_ROUTES) {
+            PendingOpen.route.value = null
+            navController.navigate(route) { launchSingleTop = true }
         }
     }
     NavHost(
@@ -232,6 +259,8 @@ fun AppNavHost(modifier: Modifier = Modifier, navController: NavHostController =
                         ProfileItem.FinancialPlan -> { navController.go(Routes.setup(SetupMode.EDIT)); true }
                         ProfileItem.UpcomingBills -> { navController.go(Routes.UPCOMING_BILLS); true }
                         ProfileItem.Notifications -> { navController.go(Routes.NOTIFICATIONS); true }
+                        ProfileItem.MonthlyReport -> { navController.go(Routes.report()); true }
+                        ProfileItem.Recurring -> { navController.go(Routes.RECURRING); true }
                         else -> false
                     }
                 },
@@ -249,6 +278,15 @@ fun AppNavHost(modifier: Modifier = Modifier, navController: NavHostController =
                 onAddBill = { navController.go(Routes.ADD_BILL) },
                 onOpenBill = { id -> navController.go(Routes.itemDetail(DetailSource.Bill, id)) },
             )
+        }
+        composable(Routes.RECURRING) {
+            RecurringScreen(onBack = { navController.back() }, onAdd = { navController.go(Routes.ADD_SPEND) })
+        }
+        composable(
+            Routes.REPORT,
+            arguments = listOf(navArgument("month") { type = NavType.StringType; nullable = true; defaultValue = null }),
+        ) {
+            MonthlyReportScreen(onBack = { navController.back() })
         }
         composable(Routes.NOTIFICATIONS) {
             NotificationsScreen(onBack = { navController.back() })

@@ -217,7 +217,6 @@
     <string name="incomeloss_title">Без дохода несколько месяцев</string>
     <string name="incomeloss_subtitle">Давайте оценим, на сколько ваших накоплений хватит для обязательных и повседневных расходов.</string>
     <string name="field_months">Месяцы</string>
-    <string name="essential_monthly">Обязательные расходы в месяц</string>
     <string name="shortfall">Не хватает: %1$s</string>
     <string name="build_another">Следующий шаг: отложите ещё %1$s.</string>
     <string name="youre_covered">Вы под защитой</string>
@@ -263,6 +262,55 @@
     <string name="incomeloss_total_available">Всего доступно</string>
     <string name="incomeloss_lasts_less">При обычных тратах ваших денег не хватит даже на месяц.</string>
     <string name="incomeloss_pause_tip">Совет: приостановите новые накопления и инвестиции, пока не появится доход, и в первую очередь оплачивайте обязательные расходы.</string>
+    <string name="field_repeat_spend">Повторять каждый месяц</string>
+    <string name="field_repeat_spend_hint">Мы будем добавлять этот расход в тот же день каждого месяца.</string>
+    <string name="field_repeat_bill_hint">Когда вы отметите счёт как оплаченный, мы добавим счёт на следующий месяц.</string>
+    <string name="bill_repeats_monthly">Повторяется каждый месяц</string>
+    <string name="bill_overdue">Просрочен</string>
+    <string name="bill_mark_paid">Отметить как оплаченный</string>
+    <string name="bill_marking_paid">Сохраняем…</string>
+    <string name="bill_paid_done">Счёт отмечен как оплаченный</string>
+    <string name="reminder_channel_bills">Напоминания о счетах</string>
+    <string name="reminder_channel_bills_description">Напоминания перед сроком оплаты счёта</string>
+    <string name="reminder_channel_report">Ежемесячный отчёт</string>
+    <string name="reminder_bill_overdue_title">Счёт «%1$s» просрочен</string>
+    <string name="reminder_bill_today_title">Счёт «%1$s» нужно оплатить сегодня</string>
+    <string name="reminder_bill_text">%1$s · срок оплаты %2$s</string>
+    <string name="report_ready_title">Ваш отчёт за %1$s готов</string>
+    <string name="report_ready_text">Посмотрите, сколько вы сэкономили и куда ушли деньги.</string>
+    <string name="recurring_title">Регулярные расходы</string>
+    <string name="recurring_subtitle">Расходы, которые мы добавляем за вас каждый месяц</string>
+    <string name="recurring_add">Добавить регулярный расход</string>
+    <string name="recurring_empty">Регулярных расходов пока нет. Включите «Повторять каждый месяц», когда добавляете расход, например аренду или подписку.</string>
+    <string name="recurring_every_month">Каждый месяц, %1$d-го числа</string>
+    <string name="recurring_next">следующий: %1$s</string>
+    <string name="recurring_paused">Приостановлен</string>
+    <string name="recurring_delete_title">Остановить «%1$s»?</string>
+    <string name="recurring_delete_message">Мы больше не будем его добавлять. Уже добавленные расходы останутся.</string>
+    <string name="recurring_stop">Остановить</string>
+    <string name="report_title">Ежемесячный отчёт</string>
+    <string name="report_subtitle">Как прошёл ваш месяц</string>
+    <string name="report_prev_month_cd">Предыдущий месяц</string>
+    <string name="report_next_month_cd">Следующий месяц</string>
+    <string name="report_empty">За %1$s ничего не записано.</string>
+    <string name="report_on_track">Вы уложились в план</string>
+    <string name="report_off_track">В этом месяце вы вышли за рамки плана</string>
+    <string name="report_saved_line">Вы сэкономили %1$s — это %2$d%% вашего дохода.</string>
+    <string name="report_in_progress">Месяц ещё не закончился, поэтому цифры изменятся.</string>
+    <string name="report_summary">Итоги</string>
+    <string name="report_saved">Отложено</string>
+    <string name="report_left_over">Осталось</string>
+    <string name="report_plan_vs_actual">План и факт</string>
+    <string name="report_top_categories">На что ушло больше всего</string>
+    <string name="report_share_of_spent">%1$d%% от всех расходов</string>
+    <string name="report_vs_last_month">По сравнению с прошлым месяцем</string>
+    <string name="report_spent_same">Вы потратили примерно столько же, сколько в прошлом месяце.</string>
+    <string name="report_spent_more">Вы потратили на %1$s больше, чем в прошлом месяце.</string>
+    <string name="report_spent_less">Вы потратили на %1$s меньше, чем в прошлом месяце. Отлично!</string>
+    <string name="report_saved_more">Вы отложили на %1$s больше.</string>
+    <string name="report_saved_less">Вы отложили на %1$s меньше.</string>
+    <string name="report_share">Поделиться отчётом</string>
+    <string name="report_share_text">Мой отчёт MoneyRewise за %1$s\nДоход: %2$s\nРасходы: %3$s\nОтложено: %4$s\nОсталось: %5$s</string>
     <plurals name="otp_notification_text">
         <item quantity="one">Введите его в приложении, чтобы продолжить. Код действует %d минуту.</item>
         <item quantity="few">Введите его в приложении, чтобы продолжить. Код действует %d минуты.</item>
@@ -280,12 +328,6 @@
         <item quantity="few">Нужно на %d месяца</item>
         <item quantity="many">Нужно на %d месяцев</item>
         <item quantity="other">Нужно на %d месяца</item>
-    </plurals>
-    <plurals name="fund_covers">
-        <item quantity="one">Вашей подушки безопасности хватит примерно на %d месяц.</item>
-        <item quantity="few">Вашей подушки безопасности хватит примерно на %d месяца.</item>
-        <item quantity="many">Вашей подушки безопасности хватит примерно на %d месяцев.</item>
-        <item quantity="other">Вашей подушки безопасности хватит примерно на %d месяца.</item>
     </plurals>
     <plurals name="row_saved_in_months">
         <item quantity="one">Накоплено за %d месяц</item>
@@ -316,5 +358,11 @@
         <item quantity="few">Если оставить только обязательные расходы, денег хватит примерно на %d месяца.</item>
         <item quantity="many">Если оставить только обязательные расходы, денег хватит примерно на %d месяцев.</item>
         <item quantity="other">Если оставить только обязательные расходы, денег хватит примерно на %d месяца.</item>
+    </plurals>
+    <plurals name="reminder_bill_soon_title">
+        <item quantity="one">Счёт «%1$s» нужно оплатить завтра</item>
+        <item quantity="few">Счёт «%1$s» нужно оплатить через %2$d дня</item>
+        <item quantity="many">Счёт «%1$s» нужно оплатить через %2$d дней</item>
+        <item quantity="other">Счёт «%1$s» нужно оплатить через %2$d дня</item>
     </plurals>
 </resources>

@@ -82,6 +82,14 @@ data class SummaryDto(
     val available: Double = 0.0,
     @SerializedName("on_track") val onTrack: Boolean = true,
     @SerializedName("status_text") val statusText: String = "",
+    /** The plan's monthly targets, for the Monthly report. */
+    val targets: SummaryTargetsDto = SummaryTargetsDto(),
+)
+
+data class SummaryTargetsDto(
+    @SerializedName("save_grow") val saveGrow: Double = 0.0,
+    val essentials: Double = 0.0,
+    val buffer: Double = 0.0,
 )
 
 data class InsightDto(
@@ -147,7 +155,24 @@ data class BillDto(
     /** "Oct 10" */
     @SerializedName("due_label") val dueLabel: String = "",
     @SerializedName("is_paid") val isPaid: Boolean = false,
+    @SerializedName("is_overdue") val isOverdue: Boolean = false,
+    /** "none" or "monthly": a monthly bill gets next month's copy when it is paid. */
+    val recurrence: String = "none",
 )
+
+/** One repeating spend (GET /recurring). */
+data class RecurringDto(
+    val id: Long = 0,
+    @SerializedName("spend_for") val spendFor: String = "",
+    val amount: Double = 0.0,
+    @SerializedName("category_name") val categoryName: String? = null,
+    val note: String? = null,
+    @SerializedName("day_of_month") val dayOfMonth: Int = 1,
+    @SerializedName("next_date") val nextDate: String = "",
+    val active: Boolean = true,
+)
+
+data class RecurringListDto(val items: List<RecurringDto> = emptyList())
 
 // ---- Goals (11) -----------------------------------------------------------------------------
 

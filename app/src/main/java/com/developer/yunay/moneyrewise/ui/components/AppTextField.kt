@@ -1,5 +1,6 @@
 package com.developer.yunay.moneyrewise.ui.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.tooling.preview.Preview
 import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
 import com.developer.yunay.moneyrewise.ui.preview.ComponentPreview
@@ -169,7 +170,8 @@ fun InlineAmountField(
             Text(label, fontSize = 13.sp, color = TextSecondary, modifier = Modifier.weight(1f))
             val textStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AccentOrange, textAlign = TextAlign.End)
             Row(Modifier.weight(0.8f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
-                if (prefix != null) Text(prefix, style = textStyle)
+                // Empty: "₹" takes the hint colour so "₹0" reads as one hint
+                if (prefix != null) Text(prefix, style = if (value.isEmpty()) textStyle.copy(color = TextSecondary.copy(alpha = 0.6f)) else textStyle)
                 FieldInput(
                     value = value,
                     onValueChange = onValueChange,
@@ -210,8 +212,22 @@ private fun FieldInput(
         visualTransformation = transformation,
         modifier = if (fillWidth) Modifier.fillMaxWidth() else Modifier,
         decorationBox = { inner ->
-            if (value.isEmpty()) Text(placeholder, style = textStyle.copy(color = placeholderColor))
-            inner()
+            // The hint sits exactly where typed text goes: same box, same alignment
+            val end = textStyle.textAlign == TextAlign.End
+            Box(
+                modifier = if (fillWidth) Modifier.fillMaxWidth() else Modifier,
+                contentAlignment = if (end) Alignment.CenterEnd else Alignment.CenterStart,
+            ) {
+                if (value.isEmpty()) {
+                    Text(
+                        placeholder,
+                        style = textStyle.copy(color = placeholderColor),
+                        maxLines = if (singleLine) 1 else Int.MAX_VALUE,
+                        modifier = if (fillWidth) Modifier.fillMaxWidth() else Modifier,
+                    )
+                }
+                inner()
+            }
         }
     )
 }

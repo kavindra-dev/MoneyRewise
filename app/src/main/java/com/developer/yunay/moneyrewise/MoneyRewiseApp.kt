@@ -1,5 +1,6 @@
 package com.developer.yunay.moneyrewise
 
+import com.developer.yunay.moneyrewise.reminders.Reminders
 import android.app.Application
 import com.developer.yunay.moneyrewise.data.remote.ApiClient
 import com.developer.yunay.moneyrewise.util.OtpNotifier
@@ -10,5 +11,6 @@ class MoneyRewiseApp : Application() {
         super.onCreate()
         ApiClient.init(this)
         OtpNotifier.init(this)
+        Reminders.init(this)
     }
 }

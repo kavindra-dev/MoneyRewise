@@ -1,5 +1,7 @@
 package com.developer.yunay.moneyrewise.ui.screens.incomeloss
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import com.developer.yunay.moneyrewise.R
@@ -150,9 +152,11 @@ private fun BreakdownCard(title: String, rows: List<Pair<String, Long>>, totalLa
 @Composable
 private fun AmountCard(label: String, value: String) {
     AppCard(Modifier.fillMaxWidth()) {
-        Text(label, fontSize = 13.sp, color = TextSecondary)
-        Spacer(Modifier.height(6.dp))
-        Text(value, fontSize = 27.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(label, fontSize = 13.sp, color = TextSecondary, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(12.dp))
+            Text(value, fontSize = 27.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
+        }
     }
 }
 

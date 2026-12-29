@@ -1,5 +1,6 @@
 package com.developer.yunay.moneyrewise.ui.screens.addentry
 
+import com.developer.yunay.moneyrewise.ui.components.ToggleRow
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
 import androidx.compose.ui.platform.LocalContext
@@ -56,6 +57,9 @@ data class EntryFormSpec(
     val titleSize: TextUnit = 23.sp,
     /** Label of the dropdown at the top, on screens that have one. */
     @StringRes val typeLabel: Int = R.string.field_select,
+    /** "Repeat every month" switch text, on screens whose state allows repeating. */
+    @StringRes val repeatLabel: Int = R.string.field_repeat_spend,
+    @StringRes val repeatHint: Int = R.string.field_repeat_spend_hint,
 )
 
 /** Figma "AddNewBill". */
@@ -67,6 +71,8 @@ val AddBillSpec = EntryFormSpec(
     namePlaceholder = R.string.field_bill_name_placeholder,
     dateFirst = true,
     spacing = 4.dp,
+    repeatLabel = R.string.bill_repeats_monthly,
+    repeatHint = R.string.field_repeat_bill_hint,
 )
 
 /** Figma "AddNewSpend". */
@@ -133,6 +139,7 @@ private fun EntryForm(spec: EntryFormSpec, viewModel: EntryFormViewModel, onBack
         onName = viewModel::onName,
         onType = viewModel::onType,
         onNotes = viewModel::onNotes,
+        onRepeat = viewModel::onRepeat,
         onAmount = viewModel::onAmount,
         onDate = viewModel::onDate,
         onSave = { viewModel.save(onSaved) },
@@ -152,6 +159,7 @@ fun EntryFormContent(
     onBack: () -> Unit,
     onType: (EntryType) -> Unit = {},
     onNotes: (String) -> Unit = {},
+    onRepeat: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     var picker by remember { mutableStateOf(false) }
@@ -206,6 +214,9 @@ fun EntryFormContent(
             style = spec.fieldStyle,
             groupDigits = true,
         )
+        if (state.canRepeat) {
+            ToggleRow(stringResource(spec.repeatLabel), checked = state.repeat, onCheckedChange = onRepeat, hint = stringResource(spec.repeatHint))
+        }
         // Add/Edit spending and goals: optional free-text notes (Figma "notes", 150 tall)
         if (state.hasNotes) {
             LabeledTextField(

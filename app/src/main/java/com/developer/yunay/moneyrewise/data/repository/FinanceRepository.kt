@@ -1,5 +1,7 @@
 package com.developer.yunay.moneyrewise.data.repository
 
+import com.developer.yunay.moneyrewise.data.model.RecurringSpend
+import com.developer.yunay.moneyrewise.data.model.MonthReport
 import com.developer.yunay.moneyrewise.data.model.GoalType
 import com.developer.yunay.moneyrewise.data.model.SpendType
 import com.developer.yunay.moneyrewise.data.model.AppNotification
@@ -59,6 +61,10 @@ object FinanceRepository {
     /** "Bills before next salary" total from the API (unpaid bills due before the next salary). */
     private val _billsBeforeSalary = MutableStateFlow(0L)
     val billsBeforeSalary: StateFlow<Long> = _billsBeforeSalary.asStateFlow()
+
+    private val _recurring = MutableStateFlow<List<RecurringSpend>?>(null)
+    /** Repeating spends; null until loaded. */
+    val recurring: StateFlow<List<RecurringSpend>?> = _recurring.asStateFlow()
 
     private val _goals = MutableStateFlow<List<Goal>>(emptyList())
     val goals: StateFlow<List<Goal>> = _goals.asStateFlow()
@@ -220,6 +226,64 @@ object FinanceRepository {
         refreshAfterMoneyChange()
     }
 
+    /** "Repeat every month" on Add New Spending: the server adds it on [startDate] ("dd/MM/yyyy") and monthly after. */
+    suspend fun addRecurringSpend(spend: Spend, type: SpendType, startDate: String) {
+        ApiClient.call {
+            val body = mutableMapOf<String, Any>(
+                "spend_for" to spend.spendFor, "amount" to spend.amount, "start_date" to startDate, "spend_type" to type.apiValue,
+            )
+            if (spend.note.isNotBlank()) body["note"] = spend.note
+            addRecurring(body)
+        }
+        runCatching { refreshRecurring() }
+        refreshAfterMoneyChange()
+    }
+
+    suspend fun refreshRecurring() {
+        _recurring.value = ApiClient.call { recurring() }.items.map {
+            RecurringSpend(it.id, it.spendFor, it.amount.rupees(), it.dayOfMonth, apiDateToLong(it.nextDate), it.active, it.categoryName.orEmpty())
+        }
+    }
+
+    /** Pauses or resumes a repeating spend (resuming carries on from the next due day). */
+    suspend fun setRecurringActive(id: Long, active: Boolean) {
+        ApiClient.call { updateRecurring(id, mapOf("active" to active)) }
+        refreshRecurring()
+        if (active) refreshAfterMoneyChange()
+    }
+
+    /** Stops a repeating spend; spends already added stay. */
+    suspend fun deleteRecurring(id: Long) {
+        ApiClient.call { deleteRecurring(id) }
+        _recurring.update { list -> list?.filterNot { it.id == id } }
+        runCatching { refreshRecurring() }
+    }
+
+    /** Everything the Monthly report shows for [month] ("2026-12"), with the month before for comparison. */
+    suspend fun monthReport(month: java.time.YearMonth): MonthReport = coroutineScope {
+        val key = month.toString()
+        val prevKey = month.minusMonths(1).toString()
+        val now = async { ApiClient.call { home(key) } }
+        val prev = async { runCatching { ApiClient.call { home(prevKey) } }.getOrNull() }
+        val cats = async { ApiClient.call { spending(key) } }
+        val s = now.await().summary
+        MonthReport(
+            month = month,
+            income = s.income.rupees(),
+            essentials = s.essentials.rupees(),
+            spending = s.spending.rupees(),
+            savings = s.savings.rupees(),
+            leftOver = s.available.rupees(),
+            onTrack = s.onTrack,
+            saveTarget = s.targets.saveGrow.rupees(),
+            essentialsTarget = s.targets.essentials.rupees(),
+            bufferTarget = s.targets.buffer.rupees(),
+            topCategories = cats.await().categories.sortedByDescending { it.amount }.take(3).map { it.name to it.amount.rupees() },
+            previousSpent = prev.await()?.summary?.let { (it.essentials + it.spending).rupees() },
+            previousSaved = prev.await()?.summary?.savings?.rupees(),
+        )
+    }
+
     /** "Set ₹2,000 food limit" on the Home insight card. */
     suspend fun setCategoryLimit(categoryId: Long, monthlyLimit: Long) {
         ApiClient.call { setCategoryLimit(categoryId, mapOf("monthly_limit" to monthlyLimit)) }
@@ -229,14 +293,24 @@ object FinanceRepository {
 
     suspend fun refreshBills() {
         val b = ApiClient.call { bills() }
-        _bills.value = b.items.map { Bill(it.dueLabel.ifBlank { it.dueDate }, it.name, it.amount.rupees(), it.id, apiDateToLong(it.dueDate)) }
+        _bills.value = b.items.map {
+            Bill(it.dueLabel.ifBlank { it.dueDate }, it.name, it.amount.rupees(), it.id, apiDateToLong(it.dueDate), it.recurrence == "monthly", it.isOverdue)
+        }
         _billsBeforeSalary.value = b.totalBeforeNextSalary.rupees()
     }
 
-    /** @param date "dd/MM/yyyy" from the date picker. */
-    suspend fun addBill(date: String, name: String, amount: Long) {
-        ApiClient.call { addBill(mapOf("due_date" to date, "name" to name, "amount" to amount)) }
+    /** @param date "dd/MM/yyyy" from the date picker. @param monthly true when it comes back every month. */
+    suspend fun addBill(date: String, name: String, amount: Long, monthly: Boolean = false) {
+        ApiClient.call { addBill(mapOf("due_date" to date, "name" to name, "amount" to amount, "recurrence" to if (monthly) "monthly" else "none")) }
         refreshBills()
+        runCatching { refreshHome() }
+    }
+
+    /** "Mark as paid": a monthly bill comes back with next month's date. */
+    suspend fun payBill(id: Long) {
+        ApiClient.call { payBill(id) }
+        _bills.update { list -> list.filterNot { it.id == id } }
+        runCatching { refreshBills() }
         runCatching { refreshHome() }
     }
 
@@ -370,6 +444,7 @@ object FinanceRepository {
         _bills.value = emptyList()
         _billsBeforeSalary.value = 0
         _goals.value = emptyList()
+        _recurring.value = null
         _goalContributions.value = emptyMap()
         _notifications.value = emptyList()
     }

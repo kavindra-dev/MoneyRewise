@@ -68,6 +68,9 @@ data class ItemDetail(
     val notes: String,
     /** Set only for a goal: how much is saved so far, shown with a progress bar and "Add money". */
     val goal: GoalSavings? = null,
+    /** Bills: comes back every month / is past its due date. */
+    val monthly: Boolean = false,
+    val overdue: Boolean = false,
 )
 
 data class GoalSavings(
@@ -101,6 +104,13 @@ fun ItemDetailScreen(source: DetailSource, id: Long, onBack: () -> Unit, onEdit:
         onRemoveContribution = viewModel::removeContribution,
         onEdit = onEdit,
         onDelete = if (source == DetailSource.Spending) ({ confirmDelete = true }) else null,
+        isPaying = state.isDeleting,
+        onMarkPaid = if (source == DetailSource.Bill) ({
+            viewModel.payBill {
+                Toast.makeText(context, context.getString(R.string.bill_paid_done), Toast.LENGTH_SHORT).show()
+                onBack()
+            }
+        }) else null,
     )
     val item = state.item
     if (confirmDelete && item != null) {
@@ -157,6 +167,9 @@ fun ItemDetailContent(
     onEdit: (() -> Unit)? = null,
     /** Asks to delete the item (spends); null hides the bin. */
     onDelete: (() -> Unit)? = null,
+    /** Bills: "Mark as paid" at the bottom; null hides it. */
+    onMarkPaid: (() -> Unit)? = null,
+    isPaying: Boolean = false,
 ) {
     var addMoneyOpen by remember { mutableStateOf(false) }
     // The contribution the "Remove?" confirmation is open for
@@ -164,9 +177,13 @@ fun ItemDetailContent(
     val goal = item?.goal
     FormScreenLayout(
         spacing = 0.dp,
-        bottomAction = if (goal != null) {
-            { PrimaryButton(text = stringResource(R.string.add_money), onClick = { addMoneyOpen = true }) }
-        } else null,
+        bottomAction = when {
+            goal != null -> ({ PrimaryButton(text = stringResource(R.string.add_money), onClick = { addMoneyOpen = true }) })
+            item != null && onMarkPaid != null -> ({
+                PrimaryButton(text = stringResource(if (isPaying) R.string.bill_marking_paid else R.string.bill_mark_paid), enabled = !isPaying, onClick = onMarkPaid)
+            })
+            else -> null
+        },
     ) {
         // Figma puts the arrow 8dp left of the cards' edge; Edit and Delete sit on the right
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -194,6 +211,16 @@ fun ItemDetailContent(
             Text(item.date.ifBlank { stringResource(R.string.no_end_date) }, fontSize = 14.sp, lineHeight = 18.sp, color = TextSecondary)
             Spacer(Modifier.height(10.dp))
             Text(item.amount.toRupeesSpaced(), fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
+            if (item.overdue || item.monthly) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    listOfNotNull(
+                        stringResource(R.string.bill_overdue).takeIf { item.overdue },
+                        stringResource(R.string.bill_repeats_monthly).takeIf { item.monthly },
+                    ).joinToString(" · "),
+                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (item.overdue) DangerRed else TextSecondary,
+                )
+            }
         }
         if (goal != null) {
             Spacer(Modifier.height(8.dp))

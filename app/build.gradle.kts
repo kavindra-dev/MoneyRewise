@@ -30,9 +30,18 @@ android {
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }
 
+    // Keep only the app's own 11 languages; libraries ship ~80 more that the app never shows.
+    androidResources {
+        localeFilters += listOf("en", "hi", "es", "zh-rCN", "fil", "vi", "ar", "fr", "ko", "ru", "pt")
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8: removes unused code and resources and shortens names (about 28 MB -> a few MB).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            // Signed with the debug key so the APK installs for testing. Use a real upload key for Play.
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -68,6 +77,7 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.okhttp.logging)
+    implementation(libs.androidx.work.runtime.ktx)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

@@ -217,7 +217,6 @@
     <string name="incomeloss_title">几个月没有收入</string>
     <string name="incomeloss_subtitle">我们来估算一下，您的储蓄能支撑必要开支和日常开销多长时间。</string>
     <string name="field_months">月数</string>
-    <string name="essential_monthly">每月必要开支</string>
     <string name="shortfall">缺口：%1$s</string>
     <string name="build_another">下一步：再存 %1$s。</string>
     <string name="youre_covered">你的保障充足</string>
@@ -263,6 +262,55 @@
     <string name="incomeloss_total_available">可用总额</string>
     <string name="incomeloss_lasts_less">按您平时的开销，您的钱撑不到一个月。</string>
     <string name="incomeloss_pause_tip">提示：在收入恢复之前，暂停新的储蓄和投资，优先保障必要开支。</string>
+    <string name="field_repeat_spend">每月重复</string>
+    <string name="field_repeat_spend_hint">我们会在每月的同一天自动添加这笔支出。</string>
+    <string name="field_repeat_bill_hint">标记为已支付后，我们会添加下个月的账单。</string>
+    <string name="bill_repeats_monthly">每月重复</string>
+    <string name="bill_overdue">已逾期</string>
+    <string name="bill_mark_paid">标记为已支付</string>
+    <string name="bill_marking_paid">正在保存…</string>
+    <string name="bill_paid_done">账单已标记为已支付</string>
+    <string name="reminder_channel_bills">账单提醒</string>
+    <string name="reminder_channel_bills_description">账单到期前的提醒</string>
+    <string name="reminder_channel_report">月度报告</string>
+    <string name="reminder_bill_overdue_title">%1$s 已逾期</string>
+    <string name="reminder_bill_today_title">%1$s 今天到期</string>
+    <string name="reminder_bill_text">%1$s · %2$s 到期</string>
+    <string name="report_ready_title">您的%1$s报告已生成</string>
+    <string name="report_ready_text">看看您存了多少钱，钱都花在了哪里。</string>
+    <string name="recurring_title">定期支出</string>
+    <string name="recurring_subtitle">我们每月为您自动添加的支出</string>
+    <string name="recurring_add">添加定期支出</string>
+    <string name="recurring_empty">还没有定期支出。添加房租或订阅等支出时，打开“每月重复”即可。</string>
+    <string name="recurring_every_month">每月 %1$d 日</string>
+    <string name="recurring_next">下次：%1$s</string>
+    <string name="recurring_paused">已暂停</string>
+    <string name="recurring_delete_title">停止“%1$s”？</string>
+    <string name="recurring_delete_message">我们将不再添加这笔支出，已添加的支出会保留。</string>
+    <string name="recurring_stop">停止</string>
+    <string name="report_title">月度报告</string>
+    <string name="report_subtitle">您这个月过得如何</string>
+    <string name="report_prev_month_cd">上个月</string>
+    <string name="report_next_month_cd">下个月</string>
+    <string name="report_empty">%1$s 没有任何记录。</string>
+    <string name="report_on_track">您按计划完成了</string>
+    <string name="report_off_track">本月超出了计划</string>
+    <string name="report_saved_line">您存了 %1$s，占收入的 %2$d%%。</string>
+    <string name="report_in_progress">本月尚未结束，这些数字还会变化。</string>
+    <string name="report_summary">概览</string>
+    <string name="report_saved">已存</string>
+    <string name="report_left_over">结余</string>
+    <string name="report_plan_vs_actual">计划与实际</string>
+    <string name="report_top_categories">主要花销</string>
+    <string name="report_share_of_spent">占总支出的 %1$d%%</string>
+    <string name="report_vs_last_month">与上个月相比</string>
+    <string name="report_spent_same">您的支出与上个月大致相同。</string>
+    <string name="report_spent_more">您比上个月多花了 %1$s。</string>
+    <string name="report_spent_less">您比上个月少花了 %1$s，做得好！</string>
+    <string name="report_saved_more">您多存了 %1$s。</string>
+    <string name="report_saved_less">您少存了 %1$s。</string>
+    <string name="report_share">分享报告</string>
+    <string name="report_share_text">我的 %1$s MoneyRewise 报告\n收入：%2$s\n支出：%3$s\n存款：%4$s\n结余：%5$s</string>
     <plurals name="otp_notification_text">
         <item quantity="other">请在应用中输入以继续。验证码将在 %d 分钟后失效。</item>
     </plurals>
@@ -271,9 +319,6 @@
     </plurals>
     <plurals name="needed_for_months">
         <item quantity="other">%d 个月所需</item>
-    </plurals>
-    <plurals name="fund_covers">
-        <item quantity="other">你的应急金大约可支撑 %d 个月。</item>
     </plurals>
     <plurals name="row_saved_in_months">
         <item quantity="other">%d 个月共存下</item>
@@ -289,5 +334,8 @@
     </plurals>
     <plurals name="incomeloss_essentials_only">
         <item quantity="other">如果只保留必要开支，大约能撑 %d 个月。</item>
+    </plurals>
+    <plurals name="reminder_bill_soon_title">
+        <item quantity="other">%1$s 将在 %2$d 天后到期</item>
     </plurals>
 </resources>

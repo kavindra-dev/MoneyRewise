@@ -28,6 +28,9 @@ data class EntryFormState(
     /** Optional "Notes" (Add/Edit spending and goals). */
     val notes: String = "",
     val hasNotes: Boolean = typeOptions.isNotEmpty(),
+    /** Shows the "Repeat every month" switch (Add bill, Add spending). */
+    val canRepeat: Boolean = false,
+    val repeat: Boolean = false,
     val isBusy: Boolean = false,
     val error: String? = null,
 ) {
@@ -44,6 +47,7 @@ abstract class EntryFormViewModel(initial: EntryFormState = EntryFormState()) : 
     fun onName(v: String) = _uiState.update { it.copy(name = v) }
     fun onType(v: EntryType) = _uiState.update { it.copy(type = v) }
     fun onNotes(v: String) = _uiState.update { it.copy(notes = v.take(255)) }
+    fun onRepeat(v: Boolean) = _uiState.update { it.copy(repeat = v) }
     fun onAmount(v: String) = _uiState.update { it.copy(amount = v.filter(Char::isDigit).take(10)) }
     fun errorShown() = _uiState.update { it.copy(error = null) }
 
@@ -67,14 +71,19 @@ abstract class EntryFormViewModel(initial: EntryFormState = EntryFormState()) : 
 }
 
 /** "Add New Upcoming Bill" -> POST /bills */
-class AddBillViewModel(private val repository: FinanceRepository = FinanceRepository) : EntryFormViewModel() {
-    override suspend fun persist(state: EntryFormState) = repository.addBill(state.date, state.name.trim(), state.amountValue)
+class AddBillViewModel(private val repository: FinanceRepository = FinanceRepository) : EntryFormViewModel(EntryFormState(canRepeat = true)) {
+    override suspend fun persist(state: EntryFormState) = repository.addBill(state.date, state.name.trim(), state.amountValue, monthly = state.repeat)
 }
 
 /** "Add New Spending" -> POST /expenses (the API files it under a category of the chosen type, from the "Spend for" text). */
-class AddSpendViewModel(private val repository: FinanceRepository = FinanceRepository) : EntryFormViewModel(EntryFormState(typeOptions = SpendType.entries)) {
-    override suspend fun persist(state: EntryFormState) =
-        repository.addSpend(Spend(state.date, state.name.trim(), state.amountValue, note = state.notes.trim()), state.type as SpendType)
+class AddSpendViewModel(private val repository: FinanceRepository = FinanceRepository) :
+    EntryFormViewModel(EntryFormState(typeOptions = SpendType.entries, canRepeat = true)) {
+    override suspend fun persist(state: EntryFormState) {
+        val spend = Spend(state.date, state.name.trim(), state.amountValue, note = state.notes.trim())
+        // "Repeat every month": the server adds it on this date and then monthly
+        if (state.repeat) repository.addRecurringSpend(spend, state.type as SpendType, state.date)
+        else repository.addSpend(spend, state.type as SpendType)
+    }
 }
 
 /** "Edit spending" -> PUT /expenses/{id}. Prefilled from the cached Spending list; the category is kept. */

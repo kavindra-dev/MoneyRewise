@@ -217,7 +217,6 @@
     <string name="incomeloss_title">Walang kita nang ilang buwan</string>
     <string name="incomeloss_subtitle">Tantiyahin natin kung gaano katagal kayang sagutin ng iyong ipon ang mga pangangailangan at pang-araw-araw na gastos.</string>
     <string name="field_months">Buwan</string>
-    <string name="essential_monthly">Buwanang gastos sa pangangailangan</string>
     <string name="shortfall">Kakulangan: %1$s</string>
     <string name="build_another">Susunod na hakbang: mag-ipon pa ng %1$s.</string>
     <string name="youre_covered">Sapat ang iyong proteksyon</string>
@@ -263,6 +262,55 @@
     <string name="incomeloss_total_available">Kabuuang magagamit</string>
     <string name="incomeloss_lasts_less">Sa karaniwan mong gastos, hindi aabot ng isang buwan ang pera mo.</string>
     <string name="incomeloss_pause_tip">Tip: itigil muna ang bagong ipon at investment hanggang bumalik ang kita, at unahin ang mga pangangailangan.</string>
+    <string name="field_repeat_spend">Ulitin buwan-buwan</string>
+    <string name="field_repeat_spend_hint">Idadagdag namin ang gastos na ito sa parehong araw bawat buwan.</string>
+    <string name="field_repeat_bill_hint">Kapag minarkahan mo itong bayad na, idadagdag namin ang bill sa susunod na buwan.</string>
+    <string name="bill_repeats_monthly">Umuulit buwan-buwan</string>
+    <string name="bill_overdue">Lampas na sa takdang petsa</string>
+    <string name="bill_mark_paid">Markahang bayad na</string>
+    <string name="bill_marking_paid">Sine-save…</string>
+    <string name="bill_paid_done">Namarkahang bayad na ang bill</string>
+    <string name="reminder_channel_bills">Mga paalala sa bill</string>
+    <string name="reminder_channel_bills_description">Mga paalala bago ang takdang petsa ng bill</string>
+    <string name="reminder_channel_report">Buwanang ulat</string>
+    <string name="reminder_bill_overdue_title">Lampas na sa takdang petsa ang %1$s</string>
+    <string name="reminder_bill_today_title">Dapat bayaran ngayon ang %1$s</string>
+    <string name="reminder_bill_text">%1$s · takdang petsa %2$s</string>
+    <string name="report_ready_title">Handa na ang iyong ulat para sa %1$s</string>
+    <string name="report_ready_text">Tingnan kung magkano ang naipon mo at saan napunta ang pera mo.</string>
+    <string name="recurring_title">Mga paulit-ulit na gastos</string>
+    <string name="recurring_subtitle">Mga gastos na idinadagdag namin para sa iyo bawat buwan</string>
+    <string name="recurring_add">Magdagdag ng paulit-ulit na gastos</string>
+    <string name="recurring_empty">Wala pang paulit-ulit na gastos. I-on ang “Ulitin buwan-buwan” kapag nagdagdag ka ng gastos gaya ng upa o subscription.</string>
+    <string name="recurring_every_month">Bawat buwan tuwing ika-%1$d</string>
+    <string name="recurring_next">susunod: %1$s</string>
+    <string name="recurring_paused">Naka-pause</string>
+    <string name="recurring_delete_title">Ihinto ang “%1$s”?</string>
+    <string name="recurring_delete_message">Hindi na namin ito idadagdag. Mananatili ang mga gastos na naidagdag na.</string>
+    <string name="recurring_stop">Ihinto</string>
+    <string name="report_title">Buwanang ulat</string>
+    <string name="report_subtitle">Kumusta ang buwan mo</string>
+    <string name="report_prev_month_cd">Nakaraang buwan</string>
+    <string name="report_next_month_cd">Susunod na buwan</string>
+    <string name="report_empty">Walang naitala para sa %1$s.</string>
+    <string name="report_on_track">Nasunod mo ang iyong plano</string>
+    <string name="report_off_track">Lumampas sa plano ngayong buwan</string>
+    <string name="report_saved_line">Nakaipon ka ng %1$s, %2$d%% ng iyong kita.</string>
+    <string name="report_in_progress">Hindi pa tapos ang buwang ito, kaya magbabago pa ang mga numerong ito.</string>
+    <string name="report_summary">Buod</string>
+    <string name="report_saved">Naipon</string>
+    <string name="report_left_over">Natira</string>
+    <string name="report_plan_vs_actual">Plano laban sa aktwal</string>
+    <string name="report_top_categories">Saan napunta ang karamihan</string>
+    <string name="report_share_of_spent">%1$d%% ng iyong nagastos</string>
+    <string name="report_vs_last_month">Kumpara sa nakaraang buwan</string>
+    <string name="report_spent_same">Halos kapareho ng nakaraang buwan ang nagastos mo.</string>
+    <string name="report_spent_more">Gumastos ka ng %1$s higit kaysa noong nakaraang buwan.</string>
+    <string name="report_spent_less">Gumastos ka ng %1$s mas kaunti kaysa noong nakaraang buwan. Magaling!</string>
+    <string name="report_saved_more">Nakaipon ka ng %1$s higit pa.</string>
+    <string name="report_saved_less">Nakaipon ka ng %1$s mas kaunti.</string>
+    <string name="report_share">Ibahagi ang ulat</string>
+    <string name="report_share_text">Ang aking MoneyRewise na ulat para sa %1$s\nKita: %2$s\nGastos: %3$s\nNaipon: %4$s\nNatira: %5$s</string>
     <plurals name="otp_notification_text">
         <item quantity="one">Ilagay ito sa app para magpatuloy. Mag-e-expire ito sa loob ng %d minuto.</item>
         <item quantity="other">Ilagay ito sa app para magpatuloy. Mag-e-expire ito sa loob ng %d minuto.</item>
@@ -274,10 +322,6 @@
     <plurals name="needed_for_months">
         <item quantity="one">Kailangan para sa %d buwan</item>
         <item quantity="other">Kailangan para sa %d buwan</item>
-    </plurals>
-    <plurals name="fund_covers">
-        <item quantity="one">Kaya ng iyong emergency fund ang humigit-kumulang %d buwan.</item>
-        <item quantity="other">Kaya ng iyong emergency fund ang humigit-kumulang %d buwan.</item>
     </plurals>
     <plurals name="row_saved_in_months">
         <item quantity="one">Naipon sa loob ng %d buwan</item>
@@ -298,5 +342,9 @@
     <plurals name="incomeloss_essentials_only">
         <item quantity="one">Kung pangangailangan lang ang gagastusin mo, maaaring umabot ito nang mga %d buwan.</item>
         <item quantity="other">Kung pangangailangan lang ang gagastusin mo, maaaring umabot ito nang mga %d buwan.</item>
+    </plurals>
+    <plurals name="reminder_bill_soon_title">
+        <item quantity="one">Dapat bayaran bukas ang %1$s</item>
+        <item quantity="other">Dapat bayaran ang %1$s sa loob ng %2$d araw</item>
     </plurals>
 </resources>

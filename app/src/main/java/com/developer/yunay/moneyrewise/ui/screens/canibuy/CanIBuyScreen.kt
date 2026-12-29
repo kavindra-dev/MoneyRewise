@@ -1,5 +1,8 @@
 package com.developer.yunay.moneyrewise.ui.screens.canibuy
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import com.developer.yunay.moneyrewise.R
 import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
@@ -93,11 +96,17 @@ fun CanIBuyContent(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.canibuy_result_title), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                     AppCard(Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.safe_to_spend), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.safe_to_spend), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary, modifier = Modifier.weight(1f))
+                            Spacer(Modifier.width(12.dp))
+                            Text(result.safeToSpend.toRupees(), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = SafeGreen)
+                        }
                         Spacer(Modifier.height(8.dp))
-                        Text(result.safeToSpend.toRupees(), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = SafeGreen)
-                        Spacer(Modifier.height(8.dp))
-                        Text(stringResource(R.string.after_purchase, result.afterPurchase.toRupees()), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary)
+                        Text(
+                            stringResource(R.string.after_purchase, result.afterPurchase.toRupees()),
+                            fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary,
+                            textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth(),
+                        )
                     }
                     val (title, message, color, _) = verdictCopy(result)
                     AppCard(Modifier.fillMaxWidth(), cornerRadius = 18.dp) {

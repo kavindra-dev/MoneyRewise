@@ -217,7 +217,6 @@
     <string name="incomeloss_title">몇 달 동안 수입이 없다면</string>
     <string name="incomeloss_subtitle">저축으로 필수 지출과 일상 지출을 얼마나 버틸 수 있는지 예상해 볼게요.</string>
     <string name="field_months">개월</string>
-    <string name="essential_monthly">월 필수 지출</string>
     <string name="shortfall">부족액: %1$s</string>
     <string name="build_another">다음 단계: %1$s을(를) 더 모아 보세요.</string>
     <string name="youre_covered">충분히 대비되어 있어요</string>
@@ -263,6 +262,55 @@
     <string name="incomeloss_total_available">사용 가능한 총액</string>
     <string name="incomeloss_lasts_less">평소처럼 지출하면 한 달도 버티기 어려워요.</string>
     <string name="incomeloss_pause_tip">팁: 수입이 다시 생길 때까지 새 저축과 투자는 잠시 멈추고 필수 지출을 먼저 챙기세요.</string>
+    <string name="field_repeat_spend">매월 반복</string>
+    <string name="field_repeat_spend_hint">매월 같은 날짜에 이 지출을 자동으로 추가해 드려요.</string>
+    <string name="field_repeat_bill_hint">납부 완료로 표시하면 다음 달 청구서를 추가해 드려요.</string>
+    <string name="bill_repeats_monthly">매월 반복</string>
+    <string name="bill_overdue">연체</string>
+    <string name="bill_mark_paid">납부 완료로 표시</string>
+    <string name="bill_marking_paid">저장 중…</string>
+    <string name="bill_paid_done">청구서를 납부 완료로 표시했어요</string>
+    <string name="reminder_channel_bills">청구서 알림</string>
+    <string name="reminder_channel_bills_description">청구서 납부일 전에 알려 드려요</string>
+    <string name="reminder_channel_report">월간 보고서</string>
+    <string name="reminder_bill_overdue_title">%1$s 납부일이 지났어요</string>
+    <string name="reminder_bill_today_title">오늘은 %1$s 납부일이에요</string>
+    <string name="reminder_bill_text">%1$s · 납부일 %2$s</string>
+    <string name="report_ready_title">%1$s 보고서가 준비됐어요</string>
+    <string name="report_ready_text">얼마나 모았는지, 돈이 어디에 쓰였는지 확인해 보세요.</string>
+    <string name="recurring_title">정기 지출</string>
+    <string name="recurring_subtitle">매월 자동으로 추가해 드리는 지출</string>
+    <string name="recurring_add">정기 지출 추가</string>
+    <string name="recurring_empty">아직 정기 지출이 없어요. 월세나 구독료 같은 지출을 추가할 때 ‘매월 반복’을 켜 보세요.</string>
+    <string name="recurring_every_month">매월 %1$d일</string>
+    <string name="recurring_next">다음: %1$s</string>
+    <string name="recurring_paused">일시 중지됨</string>
+    <string name="recurring_delete_title">‘%1$s’ 지출을 중지할까요?</string>
+    <string name="recurring_delete_message">앞으로는 추가하지 않아요. 이미 추가된 지출은 그대로 남아요.</string>
+    <string name="recurring_stop">중지</string>
+    <string name="report_title">월간 보고서</string>
+    <string name="report_subtitle">이번 달은 어땠나요</string>
+    <string name="report_prev_month_cd">이전 달</string>
+    <string name="report_next_month_cd">다음 달</string>
+    <string name="report_empty">%1$s에 기록된 내용이 없어요.</string>
+    <string name="report_on_track">계획대로 잘 지켰어요</string>
+    <string name="report_off_track">이번 달은 계획을 넘었어요</string>
+    <string name="report_saved_line">%1$s을(를) 모았어요. 수입의 %2$d%%예요.</string>
+    <string name="report_in_progress">아직 이번 달이 끝나지 않아 숫자가 바뀔 수 있어요.</string>
+    <string name="report_summary">요약</string>
+    <string name="report_saved">저축</string>
+    <string name="report_left_over">남은 돈</string>
+    <string name="report_plan_vs_actual">계획 대비 실제</string>
+    <string name="report_top_categories">가장 많이 쓴 곳</string>
+    <string name="report_share_of_spent">전체 지출의 %1$d%%</string>
+    <string name="report_vs_last_month">지난달과 비교</string>
+    <string name="report_spent_same">지난달과 비슷하게 썼어요.</string>
+    <string name="report_spent_more">지난달보다 %1$s 더 썼어요.</string>
+    <string name="report_spent_less">지난달보다 %1$s 덜 썼어요. 잘하셨어요!</string>
+    <string name="report_saved_more">%1$s 더 모았어요.</string>
+    <string name="report_saved_less">%1$s 덜 모았어요.</string>
+    <string name="report_share">보고서 공유</string>
+    <string name="report_share_text">%1$s MoneyRewise 보고서\n수입: %2$s\n지출: %3$s\n저축: %4$s\n남은 돈: %5$s</string>
     <plurals name="otp_notification_text">
         <item quantity="other">앱에 입력하여 계속하세요. %d분 후에 만료됩니다.</item>
     </plurals>
@@ -271,9 +319,6 @@
     </plurals>
     <plurals name="needed_for_months">
         <item quantity="other">%d개월 동안 필요한 금액</item>
-    </plurals>
-    <plurals name="fund_covers">
-        <item quantity="other">비상금으로 약 %d개월을 버틸 수 있어요.</item>
     </plurals>
     <plurals name="row_saved_in_months">
         <item quantity="other">%d개월 동안 모은 금액</item>
@@ -289,5 +334,8 @@
     </plurals>
     <plurals name="incomeloss_essentials_only">
         <item quantity="other">필수 지출만 한다면 약 %d개월까지 버틸 수 있어요.</item>
+    </plurals>
+    <plurals name="reminder_bill_soon_title">
+        <item quantity="other">%2$d일 후 %1$s 납부일이에요</item>
     </plurals>
 </resources>

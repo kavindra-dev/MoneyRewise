@@ -1,5 +1,6 @@
 package com.developer.yunay.moneyrewise.ui.screens.bills
 
+import com.developer.yunay.moneyrewise.ui.theme.DangerRed
 import androidx.compose.ui.res.stringResource
 import com.developer.yunay.moneyrewise.R
 import com.developer.yunay.moneyrewise.ui.preview.PreviewData
@@ -94,7 +95,7 @@ fun UpcomingBillsContent(
 private fun BillRow(bill: Bill, onClick: () -> Unit) {
     AppCard(Modifier.fillMaxWidth(), cornerRadius = 18.dp, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 21.dp), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(bill.date, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextPrimary, modifier = Modifier.width(70.dp))
+            Text(bill.date, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (bill.isOverdue) DangerRed else TextPrimary, modifier = Modifier.width(70.dp))
             Text(bill.name, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextPrimary, modifier = Modifier.weight(1f))
             Text(bill.amount.toRupees(), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AccentOrange, textAlign = TextAlign.End, modifier = Modifier.width(100.dp))
         }

@@ -43,6 +43,10 @@ object Routes {
     const val WHAT_IF = "what_if/{kind}"
     fun whatIf(kind: com.developer.yunay.moneyrewise.ui.screens.whatif.WhatIfKind) = "what_if/${kind.routeKey}"
     const val EDIT_PROFILE = "edit_profile"
+    const val RECURRING = "recurring"
+    /** Monthly report; month is "2026-12" (this month when left out). */
+    const val REPORT = "report?month={month}"
+    fun report(month: String? = null) = if (month == null) "report" else "report?month=$month"
 }
 
 /**

@@ -1,5 +1,6 @@
 package com.developer.yunay.moneyrewise.ui.screens.whatif
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.res.stringResource
 import com.developer.yunay.moneyrewise.R
 import com.developer.yunay.moneyrewise.util.asString
@@ -75,9 +76,11 @@ fun WhatIfContent(state: WhatIfUiState, onAmount: (String) -> Unit, onCalculate:
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     r.rows.firstOrNull { it.emphasis }?.let { headline ->
                         AppCard(Modifier.fillMaxWidth()) {
-                            Text(headline.label.asString(), fontSize = 13.sp, color = TextSecondary)
-                            Spacer(Modifier.height(6.dp))
-                            Text(headline.value, fontSize = 27.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(headline.label.asString(), fontSize = 13.sp, color = TextSecondary, modifier = Modifier.weight(1f))
+                                Spacer(Modifier.width(12.dp))
+                                Text(headline.valueText?.asString() ?: headline.value, fontSize = 27.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
+                            }
                         }
                     }
                     val others = r.rows.filterNot { it.emphasis }
