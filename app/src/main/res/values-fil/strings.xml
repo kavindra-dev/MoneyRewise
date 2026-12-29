@@ -215,7 +215,7 @@
     <string name="verdict_not_now">Hindi muna ngayon</string>
     <string name="verdict_not_now_message">Lampas ito sa ligtas mong magagastos ngayong buwan.</string>
     <string name="incomeloss_title">Walang kita nang ilang buwan</string>
-    <string name="incomeloss_subtitle">Tingnan natin kung gaano katagal ka masusuportahan ng iyong emergency fund.</string>
+    <string name="incomeloss_subtitle">Tantiyahin natin kung gaano katagal kayang sagutin ng iyong ipon ang mga pangangailangan at pang-araw-araw na gastos.</string>
     <string name="field_months">Buwan</string>
     <string name="essential_monthly">Buwanang gastos sa pangangailangan</string>
     <string name="shortfall">Kakulangan: %1$s</string>
@@ -246,6 +246,23 @@
     <string name="whatif_salary_down_message">Bababa sa %1$s ang target mo sa pangangailangan. Pakisuri kung kasya pa rin ang iyong mga fixed na gastos.</string>
     <string name="whatif_expenses_short_message">Kukulangin ka ng %1$s bawat buwan.</string>
     <string name="whatif_expenses_ok_message">May matitira kang %1$s bawat buwan, %2$s na mas mababa sa loob ng isang taon.</string>
+    <string name="action_edit">I-edit</string>
+    <string name="action_delete">Burahin</string>
+    <string name="action_deleting">Binubura…</string>
+    <string name="edit_spend_title">I-edit ang gastos</string>
+    <string name="edit_spend_subtitle">I-update ang detalye ng gastos na ito.</string>
+    <string name="edit_goal_title">I-edit ang layunin</string>
+    <string name="edit_goal_subtitle">I-update ang detalye ng iyong layunin.</string>
+    <string name="delete_spend_title">Burahin ang gastos na ito?</string>
+    <string name="delete_spend_message">Aalisin ang %1$s para sa %2$s sa gastos ngayong buwan. Hindi na ito maibabalik.</string>
+    <string name="spend_deleted">Nabura na ang gastos.</string>
+    <string name="incomeloss_monthly_costs">Buwanang gastos kapag walang kita</string>
+    <string name="incomeloss_total_month">Kabuuan bawat buwan</string>
+    <string name="incomeloss_your_money">Perang magagamit mo</string>
+    <string name="incomeloss_goal_savings">Naipon sa mga layunin</string>
+    <string name="incomeloss_total_available">Kabuuang magagamit</string>
+    <string name="incomeloss_lasts_less">Sa karaniwan mong gastos, hindi aabot ng isang buwan ang pera mo.</string>
+    <string name="incomeloss_pause_tip">Tip: itigil muna ang bagong ipon at investment hanggang bumalik ang kita, at unahin ang mga pangangailangan.</string>
     <plurals name="otp_notification_text">
         <item quantity="one">Ilagay ito sa app para magpatuloy. Mag-e-expire ito sa loob ng %d minuto.</item>
         <item quantity="other">Ilagay ito sa app para magpatuloy. Mag-e-expire ito sa loob ng %d minuto.</item>
@@ -273,5 +290,13 @@
     <plurals name="whatif_save_message">
         <item quantity="one">Kapag nag-ipon ka ng dagdag na %2$s bawat buwan, magkakaroon ka ng %3$s sa loob ng %1$d buwan.</item>
         <item quantity="other">Kapag nag-ipon ka ng dagdag na %2$s bawat buwan, magkakaroon ka ng %3$s sa loob ng %1$d buwan.</item>
+    </plurals>
+    <plurals name="incomeloss_lasts">
+        <item quantity="one">Sa karaniwan mong gastos, aabot ang pera mo nang mga %d buwan.</item>
+        <item quantity="other">Sa karaniwan mong gastos, aabot ang pera mo nang mga %d buwan.</item>
+    </plurals>
+    <plurals name="incomeloss_essentials_only">
+        <item quantity="one">Kung pangangailangan lang ang gagastusin mo, maaaring umabot ito nang mga %d buwan.</item>
+        <item quantity="other">Kung pangangailangan lang ang gagastusin mo, maaaring umabot ito nang mga %d buwan.</item>
     </plurals>
 </resources>

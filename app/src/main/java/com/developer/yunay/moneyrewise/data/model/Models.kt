@@ -47,6 +47,8 @@ data class Spend(
     val note: String = "",
     /** "24 Dec 2026", for the detail screen. */
     val longDate: String = date,
+    /** "24/12/2026", to prefill the Edit form. */
+    val formDate: String = "",
 )
 
 /** An option of the dropdown at the top of an "Add new …" screen; [apiValue] is what the API stores. */
@@ -87,6 +89,8 @@ data class Goal(
     val note: String = "",
     /** "31 Mar 2027", for the detail screen; blank when the goal has no end date. */
     val longEndDate: String = "",
+    /** The API's goal_type ("saving", "investment", "new_goal"), or null. */
+    val goalType: String? = null,
 ) {
     val progress: Float get() = if (target == 0L) 0f else (saved.toFloat() / target).coerceIn(0f, 1f)
 }

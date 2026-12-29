@@ -1,10 +1,10 @@
 package com.developer.yunay.moneyrewise
 
+import com.developer.yunay.moneyrewise.R
 import androidx.lifecycle.SavedStateHandle
 import com.developer.yunay.moneyrewise.data.model.FinancialSetup
 import com.developer.yunay.moneyrewise.data.model.NextStep
 import com.developer.yunay.moneyrewise.data.remote.CanIBuyDto
-import com.developer.yunay.moneyrewise.data.remote.IncomeLossDto
 import com.developer.yunay.moneyrewise.data.remote.UserDto
 import com.developer.yunay.moneyrewise.data.repository.apiDateToDisplay
 import com.developer.yunay.moneyrewise.data.repository.formatMobile
@@ -14,7 +14,7 @@ import com.developer.yunay.moneyrewise.data.repository.nextStep
 import com.developer.yunay.moneyrewise.navigation.SetupMode
 import com.developer.yunay.moneyrewise.ui.screens.canibuy.PurchaseVerdict
 import com.developer.yunay.moneyrewise.ui.screens.canibuy.toResult
-import com.developer.yunay.moneyrewise.ui.screens.incomeloss.toResult
+import com.developer.yunay.moneyrewise.ui.screens.incomeloss.IncomeLossResult
 import com.developer.yunay.moneyrewise.ui.screens.onboarding.FinancialSetupViewModel
 import com.developer.yunay.moneyrewise.ui.screens.onboarding.SetupField
 import com.developer.yunay.moneyrewise.ui.screens.onboarding.isFortyThirtyThirty
@@ -46,7 +46,7 @@ class ViewModelLogicTest {
         assertEquals(26_000L, s.amount(SetupField.SaveGrowTarget))
         assertEquals(19_500L, s.amount(SetupField.EssentialTarget))
         assertEquals(19_500L, s.amount(SetupField.BufferTarget))
-        assertEquals("Save", s.primaryLabel)
+        assertEquals(R.string.action_save, s.primaryLabel)
         // The second tap sends PUT /plan; that path is covered by the API's own end-to-end checks.
     }
 
@@ -69,11 +69,14 @@ class ViewModelLogicTest {
     }
 
     @Test
-    fun incomeLoss_apiResult_matchesDesign() {
-        val r = IncomeLossDto(3, 38_000.0, 114_000.0, 75_000.0, 39_000.0, 1.97).toResult()
-        assertEquals(1_14_000L, r.requirement)
-        assertEquals(39_000L, r.shortfall)
+    fun incomeLoss_estimate_countsEssentialsSpendingAndSavings() {
+        val r = IncomeLossResult(months = 3, essentialMonthly = 30_000, spendingMonthly = 10_000, savings = 70_000, goalSavings = 20_000)
+        assertEquals(40_000L, r.monthlyCost)
+        assertEquals(90_000L, r.available)
+        assertEquals(1_20_000L, r.requirement)
+        assertEquals(30_000L, r.shortfall)
         assertEquals(2, r.monthsCovered)
+        assertEquals(3, r.monthsEssentialsOnly)
     }
 
     @Test

@@ -25,6 +25,8 @@ import com.developer.yunay.moneyrewise.ui.components.BottomTab
 import com.developer.yunay.moneyrewise.ui.screens.addentry.AddBillScreen
 import com.developer.yunay.moneyrewise.ui.screens.addentry.AddGoalScreen
 import com.developer.yunay.moneyrewise.ui.screens.addentry.AddSpendScreen
+import com.developer.yunay.moneyrewise.ui.screens.addentry.EditGoalScreen
+import com.developer.yunay.moneyrewise.ui.screens.addentry.EditSpendScreen
 import com.developer.yunay.moneyrewise.ui.screens.auth.OtpScreen
 import com.developer.yunay.moneyrewise.ui.screens.auth.SignInScreen
 import com.developer.yunay.moneyrewise.ui.screens.bills.UpcomingBillsScreen
@@ -182,7 +184,23 @@ fun AppNavHost(modifier: Modifier = Modifier, navController: NavHostController =
         ) { entry ->
             val source = entry.arguments?.getString("source")
                 ?.let { name -> DetailSource.entries.firstOrNull { it.name == name } } ?: DetailSource.Spending
-            ItemDetailScreen(source = source, id = entry.arguments?.getLong("id") ?: 0L, onBack = { navController.back() })
+            val id = entry.arguments?.getLong("id") ?: 0L
+            ItemDetailScreen(
+                source = source,
+                id = id,
+                onBack = { navController.back() },
+                onEdit = when (source) {
+                    DetailSource.Spending -> ({ navController.go(Routes.editSpend(id)) })
+                    DetailSource.Goal -> ({ navController.go(Routes.editGoal(id)) })
+                    DetailSource.Bill -> null
+                },
+            )
+        }
+        composable(Routes.EDIT_SPEND, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+            EditSpendScreen(id = entry.arguments?.getLong("id") ?: 0L, onBack = { navController.back() }, onSaved = { navController.back() })
+        }
+        composable(Routes.EDIT_GOAL, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+            EditGoalScreen(id = entry.arguments?.getLong("id") ?: 0L, onBack = { navController.back() }, onSaved = { navController.back() })
         }
         composable(Routes.GOALS) {
             GoalsScreen(

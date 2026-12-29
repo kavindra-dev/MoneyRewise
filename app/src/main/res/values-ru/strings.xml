@@ -215,7 +215,7 @@
     <string name="verdict_not_now">Пока не стоит</string>
     <string name="verdict_not_now_message">Это больше, чем вы можете безопасно потратить в этом месяце.</string>
     <string name="incomeloss_title">Без дохода несколько месяцев</string>
-    <string name="incomeloss_subtitle">Давайте посмотрим, на сколько хватит вашей подушки безопасности.</string>
+    <string name="incomeloss_subtitle">Давайте оценим, на сколько ваших накоплений хватит для обязательных и повседневных расходов.</string>
     <string name="field_months">Месяцы</string>
     <string name="essential_monthly">Обязательные расходы в месяц</string>
     <string name="shortfall">Не хватает: %1$s</string>
@@ -246,6 +246,23 @@
     <string name="whatif_salary_down_message">Цель по обязательным расходам снизится до %1$s. Проверьте, укладываются ли в неё ваши постоянные траты.</string>
     <string name="whatif_expenses_short_message">Каждый месяц вам будет не хватать %1$s.</string>
     <string name="whatif_expenses_ok_message">Каждый месяц у вас будет оставаться %1$s — это на %2$s меньше за год.</string>
+    <string name="action_edit">Изменить</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_deleting">Удаляем…</string>
+    <string name="edit_spend_title">Изменить расход</string>
+    <string name="edit_spend_subtitle">Обновите данные этого расхода.</string>
+    <string name="edit_goal_title">Изменить цель</string>
+    <string name="edit_goal_subtitle">Обновите данные вашей цели.</string>
+    <string name="delete_spend_title">Удалить этот расход?</string>
+    <string name="delete_spend_message">%1$s за «%2$s» будет удалено из расходов этого месяца. Это действие нельзя отменить.</string>
+    <string name="spend_deleted">Расход удалён.</string>
+    <string name="incomeloss_monthly_costs">Расходы в месяц без дохода</string>
+    <string name="incomeloss_total_month">Итого в месяц</string>
+    <string name="incomeloss_your_money">Доступные деньги</string>
+    <string name="incomeloss_goal_savings">Накоплено в целях</string>
+    <string name="incomeloss_total_available">Всего доступно</string>
+    <string name="incomeloss_lasts_less">При обычных тратах ваших денег не хватит даже на месяц.</string>
+    <string name="incomeloss_pause_tip">Совет: приостановите новые накопления и инвестиции, пока не появится доход, и в первую очередь оплачивайте обязательные расходы.</string>
     <plurals name="otp_notification_text">
         <item quantity="one">Введите его в приложении, чтобы продолжить. Код действует %d минуту.</item>
         <item quantity="few">Введите его в приложении, чтобы продолжить. Код действует %d минуты.</item>
@@ -287,5 +304,17 @@
         <item quantity="few">Если откладывать на %2$s больше в месяц, через %1$d месяца у вас будет %3$s.</item>
         <item quantity="many">Если откладывать на %2$s больше в месяц, через %1$d месяцев у вас будет %3$s.</item>
         <item quantity="other">Если откладывать на %2$s больше в месяц, через %1$d месяца у вас будет %3$s.</item>
+    </plurals>
+    <plurals name="incomeloss_lasts">
+        <item quantity="one">При обычных тратах ваших денег хватит примерно на %d месяц.</item>
+        <item quantity="few">При обычных тратах ваших денег хватит примерно на %d месяца.</item>
+        <item quantity="many">При обычных тратах ваших денег хватит примерно на %d месяцев.</item>
+        <item quantity="other">При обычных тратах ваших денег хватит примерно на %d месяца.</item>
+    </plurals>
+    <plurals name="incomeloss_essentials_only">
+        <item quantity="one">Если оставить только обязательные расходы, денег хватит примерно на %d месяц.</item>
+        <item quantity="few">Если оставить только обязательные расходы, денег хватит примерно на %d месяца.</item>
+        <item quantity="many">Если оставить только обязательные расходы, денег хватит примерно на %d месяцев.</item>
+        <item quantity="other">Если оставить только обязательные расходы, денег хватит примерно на %d месяца.</item>
     </plurals>
 </resources>

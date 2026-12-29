@@ -52,6 +52,13 @@ interface ApiService {
     @POST("expenses")
     suspend fun addExpense(@Body body: Map<String, @JvmSuppressWildcards Any>): ApiEnvelope<ExpenseDto>
 
+    /** Edit a spend: any of {spent_on: "DD/MM/YYYY", spend_for, amount, note}. */
+    @PUT("expenses/{id}")
+    suspend fun updateExpense(@Path("id") id: Long, @Body body: Map<String, @JvmSuppressWildcards Any>): ApiEnvelope<ExpenseDto>
+
+    @DELETE("expenses/{id}")
+    suspend fun deleteExpense(@Path("id") id: Long): ApiEnvelope<Any?>
+
     @PUT("categories/{id}/limit")
     suspend fun setCategoryLimit(@Path("id") categoryId: Long, @Body body: Map<String, @JvmSuppressWildcards Any>): ApiEnvelope<Any?>
 
@@ -68,6 +75,10 @@ interface ApiService {
 
     @POST("goals")
     suspend fun addGoal(@Body body: Map<String, @JvmSuppressWildcards Any>): ApiEnvelope<GoalDto>
+
+    /** Edit a goal: any of {name, target_amount, end_date: "DD/MM/YYYY", goal_type, note}. */
+    @PUT("goals/{id}")
+    suspend fun updateGoal(@Path("id") goalId: Long, @Body body: Map<String, @JvmSuppressWildcards Any>): ApiEnvelope<GoalDto>
 
     /** One goal with its contributions (newest first). */
     @GET("goals/{id}")

@@ -18,6 +18,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import com.developer.yunay.moneyrewise.ui.theme.BorderLight
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -75,25 +79,70 @@ fun IncomeLossContent(state: IncomeLossUiState, onMonths: (String) -> Unit, onCa
         AnimatedVisibility(visible = state.result != null, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
             state.result?.let { r ->
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    AmountCard(stringResource(R.string.essential_monthly), r.essentialMonthly.toRupees())
+                    BreakdownCard(
+                        title = stringResource(R.string.incomeloss_monthly_costs),
+                        rows = listOf(
+                            stringResource(R.string.metric_essentials) to r.essentialMonthly,
+                            stringResource(R.string.spend_type_spending) to r.spendingMonthly,
+                        ),
+                        totalLabel = stringResource(R.string.incomeloss_total_month),
+                        total = r.monthlyCost,
+                    )
+                    BreakdownCard(
+                        title = stringResource(R.string.incomeloss_your_money),
+                        rows = listOf(
+                            stringResource(R.string.metric_savings) to r.savings,
+                            stringResource(R.string.incomeloss_goal_savings) to r.goalSavings,
+                        ),
+                        totalLabel = stringResource(R.string.incomeloss_total_available),
+                        total = r.available,
+                    )
                     AmountCard(pluralStringResource(R.plurals.needed_for_months, r.months, r.months), r.requirement.toRupees())
-                    if (r.shortfall > 0) {
-                        AppCard(Modifier.fillMaxWidth(), containerColor = SubtleSurface) {
+                    AppCard(Modifier.fillMaxWidth(), containerColor = SubtleSurface) {
+                        if (r.shortfall > 0) {
                             Text(stringResource(R.string.shortfall, r.shortfall.toRupees()), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = InsightImpact)
-                            Spacer(Modifier.height(8.dp))
-                            Text(pluralStringResource(R.plurals.fund_covers, r.monthsCovered, r.monthsCovered), fontSize = 13.sp, color = TextPrimary)
+                        } else {
+                            Text(stringResource(R.string.youre_covered), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = SafeGreen)
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            if (r.monthsCovered == 0) stringResource(R.string.incomeloss_lasts_less)
+                            else pluralStringResource(R.plurals.incomeloss_lasts, r.monthsCovered, r.monthsCovered),
+                            fontSize = 13.sp, lineHeight = 18.sp, color = TextPrimary,
+                        )
+                        if (r.spendingMonthly > 0 && r.monthsEssentialsOnly > r.monthsCovered) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(pluralStringResource(R.plurals.incomeloss_essentials_only, r.monthsEssentialsOnly, r.monthsEssentialsOnly), fontSize = 13.sp, lineHeight = 18.sp, color = TextPrimary)
+                        }
+                        if (r.shortfall > 0) {
                             Spacer(Modifier.height(8.dp))
                             Text(stringResource(R.string.build_another, r.shortfall.toRupees()), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                         }
-                    } else {
-                        AppCard(Modifier.fillMaxWidth(), containerColor = SubtleSurface) {
-                            Text(stringResource(R.string.youre_covered), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = SafeGreen)
-                            Spacer(Modifier.height(8.dp))
-                            Text(pluralStringResource(R.plurals.fund_covers, r.monthsCovered, r.monthsCovered), fontSize = 13.sp, color = TextPrimary)
-                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text(stringResource(R.string.incomeloss_pause_tip), fontSize = 12.sp, lineHeight = 16.sp, color = TextSecondary)
                     }
                 }
             }
+        }
+    }
+}
+
+/** A card with a title, label/amount rows and a bold total. */
+@Composable
+private fun BreakdownCard(title: String, rows: List<Pair<String, Long>>, totalLabel: String, total: Long) {
+    AppCard(Modifier.fillMaxWidth()) {
+        Text(title, fontSize = 13.sp, color = TextSecondary)
+        Spacer(Modifier.height(8.dp))
+        rows.forEach { (label, amount) ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                Text(label, fontSize = 14.sp, color = TextPrimary, modifier = Modifier.weight(1f))
+                Text(amount.toRupees(), fontSize = 14.sp, color = TextPrimary)
+            }
+        }
+        HorizontalDivider(Modifier.padding(vertical = 6.dp), color = BorderLight)
+        Row(Modifier.fillMaxWidth()) {
+            Text(totalLabel, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary, modifier = Modifier.weight(1f))
+            Text(total.toRupees(), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
         }
     }
 }
@@ -115,7 +164,7 @@ private fun IncomeLossInputPreview() = PreviewTheme { IncomeLossContent(IncomeLo
 @Composable
 private fun IncomeLossResultPreview() = PreviewTheme {
     IncomeLossContent(
-        IncomeLossUiState(result = IncomeLossResult(months = 3, essentialMonthly = 38_000, requirement = 1_14_000, emergencyFund = 75_000, shortfall = 39_000, monthsCovered = 2)),
+        IncomeLossUiState(result = IncomeLossResult(months = 3, essentialMonthly = 38_000, spendingMonthly = 12_000, savings = 75_000, goalSavings = 20_000)),
         {}, {}, {},
     )
 }

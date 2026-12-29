@@ -33,6 +33,8 @@ data class ItemDetailUiState(
     val isAddingMoney: Boolean = false,
     /** "₹2,000 added to Trip to GOA", shown once after money was added. */
     val message: UiText? = null,
+    /** True while a spend is being deleted. */
+    val isDeleting: Boolean = false,
 )
 
 /** Finds item [id] in the list that belongs to [source] and maps it to what the detail screen shows. */
@@ -67,12 +69,13 @@ class ItemDetailViewModel(
     private val adding = MutableStateFlow(false)
     private val message = MutableStateFlow<UiText?>(null)
     private val removing = MutableStateFlow<Long?>(null)
+    private val deleting = MutableStateFlow(false)
 
     val uiState: StateFlow<ItemDetailUiState> = combine(
         combine(item, loading, error, ::Triple),
-        adding, message, removing,
-    ) { (i, l, e), a, m, r ->
-        ItemDetailUiState(i, l, e, r, a, m)
+        adding, message, removing, deleting,
+    ) { (i, l, e), a, m, r, d ->
+        ItemDetailUiState(i, l, e, r, a, m, d)
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ItemDetailUiState(isLoading = true))
 
@@ -116,6 +119,21 @@ class ItemDetailViewModel(
                 error.value = e.message
             }
             removing.value = null
+        }
+    }
+
+    /** Deletes this spend (after the user confirmed), then calls [onDeleted] (leaves the screen). */
+    fun deleteSpend(onDeleted: () -> Unit) {
+        if (source != DetailSource.Spending || deleting.value) return
+        deleting.value = true
+        viewModelScope.launch {
+            try {
+                repository.deleteSpend(id)
+                onDeleted()
+            } catch (e: Exception) {
+                error.value = e.message
+            }
+            deleting.value = false
         }
     }
 

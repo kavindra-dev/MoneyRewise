@@ -215,7 +215,7 @@
     <string name="verdict_not_now">现在不太合适</string>
     <string name="verdict_not_now_message">这超出了你本月可以放心花费的金额。</string>
     <string name="incomeloss_title">几个月没有收入</string>
-    <string name="incomeloss_subtitle">看看你的应急金能支撑多久。</string>
+    <string name="incomeloss_subtitle">我们来估算一下，您的储蓄能支撑必要开支和日常开销多长时间。</string>
     <string name="field_months">月数</string>
     <string name="essential_monthly">每月必要开支</string>
     <string name="shortfall">缺口：%1$s</string>
@@ -246,6 +246,23 @@
     <string name="whatif_salary_down_message">你的必要开支目标会降到 %1$s。请确认你的固定开支仍在范围内。</string>
     <string name="whatif_expenses_short_message">你每月会有 %1$s 的缺口。</string>
     <string name="whatif_expenses_ok_message">你每月还剩 %1$s，一年少了 %2$s。</string>
+    <string name="action_edit">编辑</string>
+    <string name="action_delete">删除</string>
+    <string name="action_deleting">正在删除…</string>
+    <string name="edit_spend_title">编辑支出</string>
+    <string name="edit_spend_subtitle">更新这笔支出的信息。</string>
+    <string name="edit_goal_title">编辑目标</string>
+    <string name="edit_goal_subtitle">更新您的目标信息。</string>
+    <string name="delete_spend_title">删除这笔支出？</string>
+    <string name="delete_spend_message">将从本月支出中删除“%2$s”的 %1$s。此操作无法撤消。</string>
+    <string name="spend_deleted">已删除支出。</string>
+    <string name="incomeloss_monthly_costs">没有收入时的每月开支</string>
+    <string name="incomeloss_total_month">每月合计</string>
+    <string name="incomeloss_your_money">可用资金</string>
+    <string name="incomeloss_goal_savings">目标中的储蓄</string>
+    <string name="incomeloss_total_available">可用总额</string>
+    <string name="incomeloss_lasts_less">按您平时的开销，您的钱撑不到一个月。</string>
+    <string name="incomeloss_pause_tip">提示：在收入恢复之前，暂停新的储蓄和投资，优先保障必要开支。</string>
     <plurals name="otp_notification_text">
         <item quantity="other">请在应用中输入以继续。验证码将在 %d 分钟后失效。</item>
     </plurals>
@@ -266,5 +283,11 @@
     </plurals>
     <plurals name="whatif_save_message">
         <item quantity="other">每月多存 %2$s，%1$d 个月后你将拥有 %3$s。</item>
+    </plurals>
+    <plurals name="incomeloss_lasts">
+        <item quantity="other">按您平时的开销，您的钱大约能撑 %d 个月。</item>
+    </plurals>
+    <plurals name="incomeloss_essentials_only">
+        <item quantity="other">如果只保留必要开支，大约能撑 %d 个月。</item>
     </plurals>
 </resources>

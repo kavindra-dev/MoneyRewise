@@ -33,6 +33,10 @@ object Routes {
     const val ITEM_DETAIL = "detail/{source}/{id}"
     fun itemDetail(source: DetailSource, id: Long) = "detail/${source.name}/$id"
     const val ADD_GOAL = "add_goal"
+    const val EDIT_SPEND = "edit_spend/{id}"
+    fun editSpend(id: Long) = "edit_spend/$id"
+    const val EDIT_GOAL = "edit_goal/{id}"
+    fun editGoal(id: Long) = "edit_goal/$id"
     const val CAN_I_BUY = "can_i_buy"
     const val INCOME_LOSS = "income_loss"
     /** Salary change / Expenses increase / Save extra; {kind} is a WhatIfKind.routeKey. */

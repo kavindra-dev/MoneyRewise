@@ -188,7 +188,7 @@ object FinanceRepository {
                 categoryId = c.categoryId,
                 trendLabel = c.trendLabel,
                 spends = byCategory[c.categoryId].orEmpty().map { e ->
-                    Spend(apiDateToShort(e.spentOn), e.spendFor, e.amount.rupees(), e.id, e.note.orEmpty(), apiDateToLong(e.spentOn))
+                    Spend(apiDateToShort(e.spentOn), e.spendFor, e.amount.rupees(), e.id, e.note.orEmpty(), apiDateToLong(e.spentOn), apiDateToDisplay(e.spentOn))
                 },
             )
         }
@@ -203,6 +203,20 @@ object FinanceRepository {
             if (spend.note.isNotBlank()) body["note"] = spend.note
             addExpense(body)
         }
+        refreshAfterMoneyChange()
+    }
+
+    /** Edit a spend. @param date "dd/MM/yyyy". Its category stays the same. */
+    suspend fun updateSpend(id: Long, date: String, spendFor: String, amount: Long, note: String) {
+        ApiClient.call { updateExpense(id, mapOf("spent_on" to date, "spend_for" to spendFor, "amount" to amount, "note" to note)) }
+        refreshAfterMoneyChange()
+    }
+
+    /** Removes a spend; Home totals and the Spending list are refreshed. */
+    suspend fun deleteSpend(id: Long) {
+        ApiClient.call { deleteExpense(id) }
+        // Drop it at once so lists don't show it while the refresh runs
+        _categories.update { cats -> cats.map { c -> c.copy(spends = c.spends.filterNot { it.id == id }) } }
         refreshAfterMoneyChange()
     }
 
@@ -233,7 +247,7 @@ object FinanceRepository {
         _goals.value = g.items.map {
             Goal(
                 it.name, it.savedAmount.rupees(), it.targetAmount.rupees(), it.endDate?.let(::apiDateToDisplay).orEmpty(), it.id,
-                note = it.note.orEmpty(), longEndDate = it.endDate?.let(::apiDateToLong).orEmpty(),
+                note = it.note.orEmpty(), longEndDate = it.endDate?.let(::apiDateToLong).orEmpty(), goalType = it.goalType,
             )
         }
     }
@@ -249,6 +263,20 @@ object FinanceRepository {
         }
         ApiClient.call { addGoal(body) }
         refreshGoals()
+    }
+
+    /** Edit a goal. @param endDate "dd/MM/yyyy". */
+    suspend fun updateGoal(id: Long, name: String, target: Long, endDate: String, type: GoalType?, note: String) {
+        val body = buildMap<String, Any> {
+            put("name", name)
+            put("target_amount", target)
+            if (endDate.isNotBlank()) put("end_date", endDate)
+            if (type != null) put("goal_type", type.apiValue)
+            put("note", note)
+        }
+        ApiClient.call { updateGoal(id, body) }
+        refreshGoals()
+        runCatching { refreshHome() }
     }
 
     /** Loads [goalId]'s contribution history (GET /goals/{id}). */

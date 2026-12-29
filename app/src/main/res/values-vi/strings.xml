@@ -215,7 +215,7 @@
     <string name="verdict_not_now">Chưa phải lúc</string>
     <string name="verdict_not_now_message">Số tiền này vượt quá mức bạn có thể chi an toàn trong tháng này.</string>
     <string name="incomeloss_title">Không có thu nhập trong vài tháng</string>
-    <string name="incomeloss_subtitle">Hãy xem quỹ khẩn cấp có thể hỗ trợ bạn trong bao lâu.</string>
+    <string name="incomeloss_subtitle">Hãy ước tính khoản tiết kiệm của bạn đủ chi trả cho nhu cầu thiết yếu và chi tiêu hằng ngày trong bao lâu.</string>
     <string name="field_months">Số tháng</string>
     <string name="essential_monthly">Chi tiêu thiết yếu hằng tháng</string>
     <string name="shortfall">Còn thiếu: %1$s</string>
@@ -246,6 +246,23 @@
     <string name="whatif_salary_down_message">Mục tiêu chi tiêu thiết yếu sẽ giảm còn %1$s. Vui lòng kiểm tra xem các chi phí cố định có còn đủ không.</string>
     <string name="whatif_expenses_short_message">Mỗi tháng bạn sẽ thiếu %1$s.</string>
     <string name="whatif_expenses_ok_message">Mỗi tháng bạn sẽ còn %1$s, tức là ít hơn %2$s mỗi năm.</string>
+    <string name="action_edit">Sửa</string>
+    <string name="action_delete">Xóa</string>
+    <string name="action_deleting">Đang xóa…</string>
+    <string name="edit_spend_title">Sửa khoản chi</string>
+    <string name="edit_spend_subtitle">Cập nhật thông tin của khoản chi này.</string>
+    <string name="edit_goal_title">Sửa mục tiêu</string>
+    <string name="edit_goal_subtitle">Cập nhật thông tin mục tiêu của bạn.</string>
+    <string name="delete_spend_title">Xóa khoản chi này?</string>
+    <string name="delete_spend_message">Khoản %1$s cho %2$s sẽ bị xóa khỏi chi tiêu tháng này. Không thể hoàn tác.</string>
+    <string name="spend_deleted">Đã xóa khoản chi.</string>
+    <string name="incomeloss_monthly_costs">Chi phí hằng tháng khi không có thu nhập</string>
+    <string name="incomeloss_total_month">Tổng mỗi tháng</string>
+    <string name="incomeloss_your_money">Số tiền bạn có thể dùng</string>
+    <string name="incomeloss_goal_savings">Đã tiết kiệm trong mục tiêu</string>
+    <string name="incomeloss_total_available">Tổng số tiền có thể dùng</string>
+    <string name="incomeloss_lasts_less">Với mức chi tiêu thường ngày, số tiền của bạn sẽ không đủ một tháng.</string>
+    <string name="incomeloss_pause_tip">Mẹo: tạm dừng tiết kiệm và đầu tư mới cho đến khi có thu nhập trở lại, và ưu tiên các khoản thiết yếu.</string>
     <plurals name="otp_notification_text">
         <item quantity="other">Nhập mã này vào ứng dụng để tiếp tục. Mã hết hạn sau %d phút.</item>
     </plurals>
@@ -266,5 +283,11 @@
     </plurals>
     <plurals name="whatif_save_message">
         <item quantity="other">Tiết kiệm thêm %2$s mỗi tháng, sau %1$d tháng bạn sẽ có %3$s.</item>
+    </plurals>
+    <plurals name="incomeloss_lasts">
+        <item quantity="other">Với mức chi tiêu thường ngày, số tiền của bạn đủ dùng trong khoảng %d tháng.</item>
+    </plurals>
+    <plurals name="incomeloss_essentials_only">
+        <item quantity="other">Nếu chỉ chi cho nhu cầu thiết yếu, số tiền có thể đủ trong khoảng %d tháng.</item>
     </plurals>
 </resources>

@@ -7,6 +7,7 @@ import com.developer.yunay.moneyrewise.data.remote.SaveExtraGoalDto
 import com.developer.yunay.moneyrewise.data.remote.TargetsDto
 import com.developer.yunay.moneyrewise.ui.screens.whatif.WhatIfKind
 import com.developer.yunay.moneyrewise.ui.screens.whatif.toResult
+import com.developer.yunay.moneyrewise.util.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -22,7 +23,7 @@ class WhatIfMappingTest {
         ).toResult()
         assertTrue(r.isWarning)
         assertEquals("-₹5,000", r.rows.single { it.emphasis }.value)
-        assertEquals("₹24,000", r.rows.first { it.label == "Save & Grow target" }.value)
+        assertEquals("₹24,000", r.rows.first { it.label == UiText.Res(R.string.setup_save_grow_target) }.value)
     }
 
     @Test fun salaryRise_isPositive() {
@@ -43,8 +44,8 @@ class WhatIfMappingTest {
             goals = listOf(SaveExtraGoalDto(1, "Trip to GOA", 50_000.0, 10)),
         ).toResult()
         assertEquals("₹60,000", r.rows.single { it.emphasis }.value)
-        assertTrue(r.rows.none { it.label.startsWith("Of which returns") })
-        assertEquals("10 months", r.rows.first { it.label.startsWith("Trip to GOA") }.value)
+        assertTrue(r.rows.none { it.label == UiText.Res(R.string.row_returns) })
+        assertEquals(UiText.Plural(R.plurals.duration_months, 10, listOf(10)), r.rows.first { it.label == UiText.Res(R.string.row_goal_reached_in, listOf("Trip to GOA")) }.valueText)
     }
 
     @Test fun unknownRouteKey_fallsBackToSalary() {

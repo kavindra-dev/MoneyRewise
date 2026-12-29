@@ -1,5 +1,8 @@
 package com.developer.yunay.moneyrewise.ui.screens.addentry
 
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.developer.yunay.moneyrewise.data.model.GoalType
 import com.developer.yunay.moneyrewise.data.model.EntryType
 import com.developer.yunay.moneyrewise.data.model.SpendType
@@ -22,8 +25,9 @@ data class EntryFormState(
     /** The dropdown at the top (Add New Spending / Add New Goal); empty on screens without one. */
     val typeOptions: List<EntryType> = emptyList(),
     val type: EntryType? = null,
-    /** Optional "Notes" (shown with the dropdown). */
+    /** Optional "Notes" (Add/Edit spending and goals). */
     val notes: String = "",
+    val hasNotes: Boolean = typeOptions.isNotEmpty(),
     val isBusy: Boolean = false,
     val error: String? = null,
 ) {
@@ -71,6 +75,53 @@ class AddBillViewModel(private val repository: FinanceRepository = FinanceReposi
 class AddSpendViewModel(private val repository: FinanceRepository = FinanceRepository) : EntryFormViewModel(EntryFormState(typeOptions = SpendType.entries)) {
     override suspend fun persist(state: EntryFormState) =
         repository.addSpend(Spend(state.date, state.name.trim(), state.amountValue, note = state.notes.trim()), state.type as SpendType)
+}
+
+/** "Edit spending" -> PUT /expenses/{id}. Prefilled from the cached Spending list; the category is kept. */
+class EditSpendViewModel(private val id: Long, private val repository: FinanceRepository = FinanceRepository) :
+    EntryFormViewModel(EntryFormState(hasNotes = true)) {
+    init {
+        viewModelScope.launch {
+            val spend = find() ?: runCatching { repository.refreshSpending() }.let { find() }
+            if (spend != null) _uiState.update {
+                it.copy(date = spend.formDate, name = spend.spendFor, amount = spend.amount.toString(), notes = spend.note)
+            }
+        }
+    }
+
+    private fun find() = repository.categories.value.asSequence().flatMap { it.spends }.firstOrNull { it.id == id }
+
+    override suspend fun persist(state: EntryFormState) =
+        repository.updateSpend(id, state.date, state.name.trim(), state.amountValue, state.notes.trim())
+
+    companion object {
+        fun factory(id: Long): ViewModelProvider.Factory = viewModelFactory { initializer { EditSpendViewModel(id) } }
+    }
+}
+
+/** "Edit goal" -> PUT /goals/{id}. Prefilled from the cached Goals list. */
+class EditGoalViewModel(private val id: Long, private val repository: FinanceRepository = FinanceRepository) :
+    EntryFormViewModel(EntryFormState(typeOptions = GoalType.entries)) {
+    init {
+        viewModelScope.launch {
+            val goal = find() ?: runCatching { repository.refreshGoals() }.let { find() }
+            if (goal != null) _uiState.update {
+                it.copy(
+                    date = goal.endDate, name = goal.name, amount = goal.target.toString(), notes = goal.note,
+                    type = GoalType.entries.firstOrNull { t -> t.apiValue == goal.goalType },
+                )
+            }
+        }
+    }
+
+    private fun find() = repository.goals.value.firstOrNull { it.id == id }
+
+    override suspend fun persist(state: EntryFormState) =
+        repository.updateGoal(id, state.name.trim(), state.amountValue, state.date, state.type as? GoalType, state.notes.trim())
+
+    companion object {
+        fun factory(id: Long): ViewModelProvider.Factory = viewModelFactory { initializer { EditGoalViewModel(id) } }
+    }
 }
 
 /** "Add New Goal" -> POST /goals */

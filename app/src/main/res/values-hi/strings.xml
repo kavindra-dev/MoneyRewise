@@ -215,7 +215,7 @@
     <string name="verdict_not_now">अभी नहीं</string>
     <string name="verdict_not_now_message">यह इस महीने सुरक्षित रूप से खर्च की जा सकने वाली रकम से ज़्यादा है।</string>
     <string name="incomeloss_title">कुछ महीनों तक आय न हो</string>
-    <string name="incomeloss_subtitle">आइए देखें कि आपका इमरजेंसी फ़ंड कितने समय तक साथ दे सकता है।</string>
+    <string name="incomeloss_subtitle">आइए अनुमान लगाएँ कि आपकी बचत ज़रूरी और रोज़मर्रा के खर्च कितने समय तक उठा सकती है।</string>
     <string name="field_months">महीने</string>
     <string name="essential_monthly">ज़रूरी मासिक खर्च</string>
     <string name="shortfall">कमी: %1$s</string>
@@ -246,6 +246,23 @@
     <string name="whatif_salary_down_message">आपके ज़रूरी खर्च का लक्ष्य घटकर %1$s हो जाएगा। कृपया जाँच लें कि आपके तय खर्च इसमें आ जाते हैं।</string>
     <string name="whatif_expenses_short_message">हर महीने आपको %1$s की कमी पड़ेगी।</string>
     <string name="whatif_expenses_ok_message">हर महीने आपके पास %1$s बचेंगे, यानी साल में %2$s कम।</string>
+    <string name="action_edit">बदलें</string>
+    <string name="action_delete">हटाएँ</string>
+    <string name="action_deleting">हटाया जा रहा है…</string>
+    <string name="edit_spend_title">खर्च बदलें</string>
+    <string name="edit_spend_subtitle">इस खर्च की जानकारी अपडेट करें।</string>
+    <string name="edit_goal_title">लक्ष्य बदलें</string>
+    <string name="edit_goal_subtitle">अपने लक्ष्य की जानकारी अपडेट करें।</string>
+    <string name="delete_spend_title">यह खर्च हटाएँ?</string>
+    <string name="delete_spend_message">%2$s के लिए %1$s इस महीने के खर्च से हटा दिया जाएगा। इसे वापस नहीं लाया जा सकता।</string>
+    <string name="spend_deleted">खर्च हटा दिया गया।</string>
+    <string name="incomeloss_monthly_costs">बिना आय के हर महीने का खर्च</string>
+    <string name="incomeloss_total_month">हर महीने कुल</string>
+    <string name="incomeloss_your_money">इस्तेमाल के लिए उपलब्ध पैसा</string>
+    <string name="incomeloss_goal_savings">लक्ष्यों में बचत</string>
+    <string name="incomeloss_total_available">कुल उपलब्ध</string>
+    <string name="incomeloss_lasts_less">आपके सामान्य खर्च पर, आपका पैसा एक महीने से भी कम चलेगा।</string>
+    <string name="incomeloss_pause_tip">सुझाव: आय फिर से शुरू होने तक नई बचत और निवेश रोक दें, और ज़रूरी खर्चों को प्राथमिकता दें।</string>
     <plurals name="otp_notification_text">
         <item quantity="one">आगे बढ़ने के लिए इसे ऐप में डालें। यह %d मिनट में समाप्त हो जाएगा।</item>
         <item quantity="other">आगे बढ़ने के लिए इसे ऐप में डालें। यह %d मिनट में समाप्त हो जाएगा।</item>
@@ -273,5 +290,13 @@
     <plurals name="whatif_save_message">
         <item quantity="one">हर महीने %2$s ज़्यादा बचाने से %1$d महीने में आपके पास %3$s होंगे।</item>
         <item quantity="other">हर महीने %2$s ज़्यादा बचाने से %1$d महीनों में आपके पास %3$s होंगे।</item>
+    </plurals>
+    <plurals name="incomeloss_lasts">
+        <item quantity="one">आपके सामान्य खर्च पर, आपका पैसा लगभग %d महीना चलेगा।</item>
+        <item quantity="other">आपके सामान्य खर्च पर, आपका पैसा लगभग %d महीने चलेगा।</item>
+    </plurals>
+    <plurals name="incomeloss_essentials_only">
+        <item quantity="one">अगर आप सिर्फ़ ज़रूरी खर्च करें, तो यह लगभग %d महीना चल सकता है।</item>
+        <item quantity="other">अगर आप सिर्फ़ ज़रूरी खर्च करें, तो यह लगभग %d महीने चल सकता है।</item>
     </plurals>
 </resources>

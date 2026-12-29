@@ -215,7 +215,7 @@
     <string name="verdict_not_now">Agora não</string>
     <string name="verdict_not_now_message">Isso é mais do que você pode gastar com segurança este mês.</string>
     <string name="incomeloss_title">Sem renda por alguns meses</string>
-    <string name="incomeloss_subtitle">Vamos ver por quanto tempo sua reserva de emergência pode te ajudar.</string>
+    <string name="incomeloss_subtitle">Vamos estimar por quanto tempo suas economias cobrem os gastos essenciais e do dia a dia.</string>
     <string name="field_months">Meses</string>
     <string name="essential_monthly">Gastos essenciais mensais</string>
     <string name="shortfall">Falta: %1$s</string>
@@ -246,6 +246,23 @@
     <string name="whatif_salary_down_message">Sua meta de essenciais cairia para %1$s. Confira se seus custos fixos ainda cabem.</string>
     <string name="whatif_expenses_short_message">Faltariam %1$s todo mês.</string>
     <string name="whatif_expenses_ok_message">Sobrariam %1$s por mês, ou seja, %2$s a menos em um ano.</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_delete">Excluir</string>
+    <string name="action_deleting">Excluindo…</string>
+    <string name="edit_spend_title">Editar gasto</string>
+    <string name="edit_spend_subtitle">Atualize os detalhes deste gasto.</string>
+    <string name="edit_goal_title">Editar meta</string>
+    <string name="edit_goal_subtitle">Atualize os detalhes da sua meta.</string>
+    <string name="delete_spend_title">Excluir este gasto?</string>
+    <string name="delete_spend_message">%1$s de %2$s serão removidos dos gastos deste mês. Não é possível desfazer.</string>
+    <string name="spend_deleted">Gasto excluído.</string>
+    <string name="incomeloss_monthly_costs">Custos mensais sem renda</string>
+    <string name="incomeloss_total_month">Total por mês</string>
+    <string name="incomeloss_your_money">Dinheiro disponível</string>
+    <string name="incomeloss_goal_savings">Guardado em metas</string>
+    <string name="incomeloss_total_available">Total disponível</string>
+    <string name="incomeloss_lasts_less">Com seus gastos habituais, seu dinheiro duraria menos de um mês.</string>
+    <string name="incomeloss_pause_tip">Dica: pause novas economias e investimentos até sua renda voltar e priorize o essencial.</string>
     <plurals name="otp_notification_text">
         <item quantity="one">Digite-o no app para continuar. Ele expira em %d minuto.</item>
         <item quantity="many">Digite-o no app para continuar. Ele expira em %d minutos.</item>
@@ -280,5 +297,15 @@
         <item quantity="one">Guardar %2$s a mais por mês te dá %3$s em %1$d mês.</item>
         <item quantity="many">Guardar %2$s a mais por mês te dá %3$s em %1$d meses.</item>
         <item quantity="other">Guardar %2$s a mais por mês te dá %3$s em %1$d meses.</item>
+    </plurals>
+    <plurals name="incomeloss_lasts">
+        <item quantity="one">Com seus gastos habituais, seu dinheiro duraria cerca de %d mês.</item>
+        <item quantity="many">Com seus gastos habituais, seu dinheiro duraria cerca de %d meses.</item>
+        <item quantity="other">Com seus gastos habituais, seu dinheiro duraria cerca de %d meses.</item>
+    </plurals>
+    <plurals name="incomeloss_essentials_only">
+        <item quantity="one">Se ficar só no essencial, ele pode durar cerca de %d mês.</item>
+        <item quantity="many">Se ficar só no essencial, ele pode durar cerca de %d meses.</item>
+        <item quantity="other">Se ficar só no essencial, ele pode durar cerca de %d meses.</item>
     </plurals>
 </resources>

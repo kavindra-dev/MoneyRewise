@@ -1,5 +1,7 @@
 package com.developer.yunay.moneyrewise.ui.screens.detail
 
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.developer.yunay.moneyrewise.ui.components.MessageToast
 import com.developer.yunay.moneyrewise.ui.components.ErrorToast
@@ -82,9 +84,11 @@ data class GoalSavings(
 
 /** Opened from a spend (Spending), a goal (Goals) or a bill (Upcoming Bills); [source] and [id] come from the route. */
 @Composable
-fun ItemDetailScreen(source: DetailSource, id: Long, onBack: () -> Unit) {
+fun ItemDetailScreen(source: DetailSource, id: Long, onBack: () -> Unit, onEdit: (() -> Unit)? = null) {
     val viewModel: ItemDetailViewModel = viewModel(key = "${source.name}/$id", factory = ItemDetailViewModel.factory(source, id))
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var confirmDelete by remember { mutableStateOf(false) }
     ErrorToast(state.error, viewModel::errorShown)
     MessageToast(state.message, viewModel::messageShown)
     ItemDetailContent(
@@ -95,6 +99,45 @@ fun ItemDetailScreen(source: DetailSource, id: Long, onBack: () -> Unit) {
         onAddMoney = viewModel::addMoney,
         removingContributionId = state.removingContributionId,
         onRemoveContribution = viewModel::removeContribution,
+        onEdit = onEdit,
+        onDelete = if (source == DetailSource.Spending) ({ confirmDelete = true }) else null,
+    )
+    val item = state.item
+    if (confirmDelete && item != null) {
+        DeleteSpendDialog(
+            item = item,
+            isBusy = state.isDeleting,
+            onDismiss = { if (!state.isDeleting) confirmDelete = false },
+            onConfirm = {
+                viewModel.deleteSpend {
+                    confirmDelete = false
+                    Toast.makeText(context, context.getString(R.string.spend_deleted), Toast.LENGTH_SHORT).show()
+                    onBack()
+                }
+            },
+        )
+    }
+}
+
+/** "Delete this spending?" — removes it from this month's totals; can't be undone. */
+@Composable
+private fun DeleteSpendDialog(item: ItemDetail, isBusy: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = SurfaceWhite,
+        shape = RoundedCornerShape(18.dp),
+        title = { Text(stringResource(R.string.delete_spend_title), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary) },
+        text = {
+            Text(stringResource(R.string.delete_spend_message, item.amount.toRupees(), item.title), fontSize = 14.sp, lineHeight = 20.sp, color = TextSecondary)
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm, enabled = !isBusy) {
+                Text(stringResource(if (isBusy) R.string.action_deleting else R.string.action_delete), fontWeight = FontWeight.Bold, color = if (isBusy) TextSecondary else DangerRed)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !isBusy) { Text(stringResource(R.string.action_cancel), color = TextSecondary) }
+        },
     )
 }
 
@@ -110,6 +153,10 @@ fun ItemDetailContent(
     removingContributionId: Long? = null,
     /** Goals only: (contribution, onDone) — removes it, then calls onDone to close the confirmation. */
     onRemoveContribution: (GoalContribution, () -> Unit) -> Unit = { _, _ -> },
+    /** Opens the Edit form (spends and goals); null hides the pencil. */
+    onEdit: (() -> Unit)? = null,
+    /** Asks to delete the item (spends); null hides the bin. */
+    onDelete: (() -> Unit)? = null,
 ) {
     var addMoneyOpen by remember { mutableStateOf(false) }
     // The contribution the "Remove?" confirmation is open for
@@ -121,8 +168,13 @@ fun ItemDetailContent(
             { PrimaryButton(text = stringResource(R.string.add_money), onClick = { addMoneyOpen = true }) }
         } else null,
     ) {
-        // Figma puts the arrow 8dp left of the cards' edge
-        BackButton(onClick = onBack)
+        // Figma puts the arrow 8dp left of the cards' edge; Edit and Delete sit on the right
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            BackButton(onClick = onBack)
+            Spacer(Modifier.weight(1f))
+            if (item != null && onEdit != null) HeaderAction(R.drawable.ic_edit, stringResource(R.string.action_edit), TextPrimary, onEdit)
+            if (item != null && onDelete != null) HeaderAction(R.drawable.ic_delete, stringResource(R.string.action_delete), DangerRed, onDelete)
+        }
         Spacer(Modifier.height(20.dp))
         if (item == null) {
             Text(stringResource(if (isLoading) R.string.loading else R.string.detail_missing), fontSize = 14.sp, color = TextSecondary)
@@ -177,6 +229,16 @@ fun ItemDetailContent(
             onDismiss = { if (!busy) toRemove = null },
             onConfirm = { onRemoveContribution(c) { toRemove = null } },
         )
+    }
+}
+
+/** A round icon button with a text label under the screen's top bar (Edit / Delete). */
+@Composable
+private fun HeaderAction(icon: Int, label: String, tint: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+    TextButton(onClick = onClick) {
+        Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.size(6.dp))
+        Text(label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = tint)
     }
 }
 

@@ -215,7 +215,7 @@
     <string name="verdict_not_now">지금은 어려워요</string>
     <string name="verdict_not_now_message">이번 달에 안전하게 쓸 수 있는 금액을 넘어요.</string>
     <string name="incomeloss_title">몇 달 동안 수입이 없다면</string>
-    <string name="incomeloss_subtitle">비상금으로 얼마나 버틸 수 있는지 알아볼게요.</string>
+    <string name="incomeloss_subtitle">저축으로 필수 지출과 일상 지출을 얼마나 버틸 수 있는지 예상해 볼게요.</string>
     <string name="field_months">개월</string>
     <string name="essential_monthly">월 필수 지출</string>
     <string name="shortfall">부족액: %1$s</string>
@@ -246,6 +246,23 @@
     <string name="whatif_salary_down_message">필수 지출 목표가 %1$s(으)로 줄어요. 고정 비용이 여전히 들어맞는지 확인해 주세요.</string>
     <string name="whatif_expenses_short_message">매달 %1$s이(가) 부족해요.</string>
     <string name="whatif_expenses_ok_message">매달 %1$s이(가) 남아요. 1년이면 %2$s이(가) 줄어드는 셈이에요.</string>
+    <string name="action_edit">수정</string>
+    <string name="action_delete">삭제</string>
+    <string name="action_deleting">삭제 중…</string>
+    <string name="edit_spend_title">지출 수정</string>
+    <string name="edit_spend_subtitle">이 지출의 내용을 수정하세요.</string>
+    <string name="edit_goal_title">목표 수정</string>
+    <string name="edit_goal_subtitle">목표의 내용을 수정하세요.</string>
+    <string name="delete_spend_title">이 지출을 삭제할까요?</string>
+    <string name="delete_spend_message">%2$s의 %1$s이(가) 이번 달 지출에서 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</string>
+    <string name="spend_deleted">지출이 삭제되었습니다.</string>
+    <string name="incomeloss_monthly_costs">수입이 없을 때 월 비용</string>
+    <string name="incomeloss_total_month">월 합계</string>
+    <string name="incomeloss_your_money">사용할 수 있는 돈</string>
+    <string name="incomeloss_goal_savings">목표에 모은 돈</string>
+    <string name="incomeloss_total_available">사용 가능한 총액</string>
+    <string name="incomeloss_lasts_less">평소처럼 지출하면 한 달도 버티기 어려워요.</string>
+    <string name="incomeloss_pause_tip">팁: 수입이 다시 생길 때까지 새 저축과 투자는 잠시 멈추고 필수 지출을 먼저 챙기세요.</string>
     <plurals name="otp_notification_text">
         <item quantity="other">앱에 입력하여 계속하세요. %d분 후에 만료됩니다.</item>
     </plurals>
@@ -266,5 +283,11 @@
     </plurals>
     <plurals name="whatif_save_message">
         <item quantity="other">매달 %2$s을(를) 더 저축하면 %1$d개월 후 %3$s이(가) 모여요.</item>
+    </plurals>
+    <plurals name="incomeloss_lasts">
+        <item quantity="other">평소처럼 지출하면 약 %d개월을 버틸 수 있어요.</item>
+    </plurals>
+    <plurals name="incomeloss_essentials_only">
+        <item quantity="other">필수 지출만 한다면 약 %d개월까지 버틸 수 있어요.</item>
     </plurals>
 </resources>

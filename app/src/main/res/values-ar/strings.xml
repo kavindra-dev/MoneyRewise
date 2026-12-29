@@ -215,7 +215,7 @@
     <string name="verdict_not_now">ليس الآن</string>
     <string name="verdict_not_now_message">هذا أكثر مما يمكنك إنفاقه بأمان هذا الشهر.</string>
     <string name="incomeloss_title">بلا دخل لبضعة أشهر</string>
-    <string name="incomeloss_subtitle">لنرَ كم من الوقت يمكن أن يدعمك صندوق الطوارئ.</string>
+    <string name="incomeloss_subtitle">لنقدّر المدة التي يمكن أن تغطي فيها مدخراتك نفقاتك الأساسية واليومية.</string>
     <string name="field_months">الأشهر</string>
     <string name="essential_monthly">النفقات الأساسية الشهرية</string>
     <string name="shortfall">العجز: %1$s</string>
@@ -246,6 +246,23 @@
     <string name="whatif_salary_down_message">سينخفض هدف الأساسيات لديك إلى %1$s. يُرجى التأكد من أن تكاليفك الثابتة لا تزال ضمنه.</string>
     <string name="whatif_expenses_short_message">سيكون لديك عجز بقيمة %1$s كل شهر.</string>
     <string name="whatif_expenses_ok_message">سيتبقّى لديك %1$s كل شهر، أي أقل بمقدار %2$s خلال سنة.</string>
+    <string name="action_edit">تعديل</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_deleting">جارٍ الحذف…</string>
+    <string name="edit_spend_title">تعديل النفقة</string>
+    <string name="edit_spend_subtitle">حدّث تفاصيل هذه النفقة.</string>
+    <string name="edit_goal_title">تعديل الهدف</string>
+    <string name="edit_goal_subtitle">حدّث تفاصيل هدفك.</string>
+    <string name="delete_spend_title">حذف هذه النفقة؟</string>
+    <string name="delete_spend_message">ستُزال %1$s لـ %2$s من إنفاق هذا الشهر. لا يمكن التراجع عن ذلك.</string>
+    <string name="spend_deleted">تم حذف النفقة.</string>
+    <string name="incomeloss_monthly_costs">التكاليف الشهرية بلا دخل</string>
+    <string name="incomeloss_total_month">المجموع كل شهر</string>
+    <string name="incomeloss_your_money">المال المتاح لك</string>
+    <string name="incomeloss_goal_savings">المدّخر في الأهداف</string>
+    <string name="incomeloss_total_available">إجمالي المتاح</string>
+    <string name="incomeloss_lasts_less">بمستوى إنفاقك المعتاد، لن يكفيك مالك شهرًا كاملًا.</string>
+    <string name="incomeloss_pause_tip">نصيحة: أوقف الادخار والاستثمار الجديد مؤقتًا حتى يعود دخلك، وقدّم النفقات الأساسية أولًا.</string>
     <plurals name="otp_notification_text">
         <item quantity="zero">أدخله في التطبيق للمتابعة. تنتهي صلاحيته بعد %d دقيقة.</item>
         <item quantity="one">أدخله في التطبيق للمتابعة. تنتهي صلاحيته بعد دقيقة واحدة.</item>
@@ -301,5 +318,21 @@
         <item quantity="few">ادّخار %2$s إضافية شهريًا يمنحك %3$s خلال %1$d أشهر.</item>
         <item quantity="many">ادّخار %2$s إضافية شهريًا يمنحك %3$s خلال %1$d شهرًا.</item>
         <item quantity="other">ادّخار %2$s إضافية شهريًا يمنحك %3$s خلال %1$d شهر.</item>
+    </plurals>
+    <plurals name="incomeloss_lasts">
+        <item quantity="zero">بمستوى إنفاقك المعتاد، يكفيك مالك نحو %d شهر.</item>
+        <item quantity="one">بمستوى إنفاقك المعتاد، يكفيك مالك نحو شهر واحد.</item>
+        <item quantity="two">بمستوى إنفاقك المعتاد، يكفيك مالك نحو شهرين.</item>
+        <item quantity="few">بمستوى إنفاقك المعتاد، يكفيك مالك نحو %d أشهر.</item>
+        <item quantity="many">بمستوى إنفاقك المعتاد، يكفيك مالك نحو %d شهرًا.</item>
+        <item quantity="other">بمستوى إنفاقك المعتاد، يكفيك مالك نحو %d شهر.</item>
+    </plurals>
+    <plurals name="incomeloss_essentials_only">
+        <item quantity="zero">إذا اقتصرت على الأساسيات، فقد يكفيك نحو %d شهر.</item>
+        <item quantity="one">إذا اقتصرت على الأساسيات، فقد يكفيك نحو شهر واحد.</item>
+        <item quantity="two">إذا اقتصرت على الأساسيات، فقد يكفيك نحو شهرين.</item>
+        <item quantity="few">إذا اقتصرت على الأساسيات، فقد يكفيك نحو %d أشهر.</item>
+        <item quantity="many">إذا اقتصرت على الأساسيات، فقد يكفيك نحو %d شهرًا.</item>
+        <item quantity="other">إذا اقتصرت على الأساسيات، فقد يكفيك نحو %d شهر.</item>
     </plurals>
 </resources>

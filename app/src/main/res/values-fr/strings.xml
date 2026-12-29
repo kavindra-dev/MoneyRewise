@@ -215,7 +215,7 @@
     <string name="verdict_not_now">Pas pour le moment</string>
     <string name="verdict_not_now_message">C’est plus que ce que vous pouvez dépenser sans risque ce mois-ci.</string>
     <string name="incomeloss_title">Sans revenus pendant quelques mois</string>
-    <string name="incomeloss_subtitle">Voyons combien de temps votre fonds d’urgence peut vous soutenir.</string>
+    <string name="incomeloss_subtitle">Estimons combien de temps votre épargne peut couvrir vos dépenses essentielles et courantes.</string>
     <string name="field_months">Mois</string>
     <string name="essential_monthly">Dépenses essentielles mensuelles</string>
     <string name="shortfall">Manque : %1$s</string>
@@ -246,6 +246,23 @@
     <string name="whatif_salary_down_message">Votre objectif essentiels passerait à %1$s. Vérifiez que vos charges fixes y entrent toujours.</string>
     <string name="whatif_expenses_short_message">Il vous manquerait %1$s chaque mois.</string>
     <string name="whatif_expenses_ok_message">Il vous resterait %1$s chaque mois, soit %2$s de moins sur un an.</string>
+    <string name="action_edit">Modifier</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_deleting">Suppression…</string>
+    <string name="edit_spend_title">Modifier la dépense</string>
+    <string name="edit_spend_subtitle">Mettez à jour les détails de cette dépense.</string>
+    <string name="edit_goal_title">Modifier l’objectif</string>
+    <string name="edit_goal_subtitle">Mettez à jour les détails de votre objectif.</string>
+    <string name="delete_spend_title">Supprimer cette dépense ?</string>
+    <string name="delete_spend_message">%1$s pour « %2$s » seront retirés des dépenses de ce mois-ci. Cette action est irréversible.</string>
+    <string name="spend_deleted">Dépense supprimée.</string>
+    <string name="incomeloss_monthly_costs">Dépenses mensuelles sans revenus</string>
+    <string name="incomeloss_total_month">Total par mois</string>
+    <string name="incomeloss_your_money">Argent disponible</string>
+    <string name="incomeloss_goal_savings">Épargné dans vos objectifs</string>
+    <string name="incomeloss_total_available">Total disponible</string>
+    <string name="incomeloss_lasts_less">Avec vos dépenses habituelles, votre argent durerait moins d’un mois.</string>
+    <string name="incomeloss_pause_tip">Conseil : mettez en pause toute nouvelle épargne et tout investissement jusqu’au retour de vos revenus, et priorisez l’essentiel.</string>
     <plurals name="otp_notification_text">
         <item quantity="one">Saisissez-le dans l’app pour continuer. Il expire dans %d minute.</item>
         <item quantity="many">Saisissez-le dans l’app pour continuer. Il expire dans %d minutes.</item>
@@ -280,5 +297,15 @@
         <item quantity="one">Épargner %2$s de plus par mois vous donne %3$s en %1$d mois.</item>
         <item quantity="many">Épargner %2$s de plus par mois vous donne %3$s en %1$d mois.</item>
         <item quantity="other">Épargner %2$s de plus par mois vous donne %3$s en %1$d mois.</item>
+    </plurals>
+    <plurals name="incomeloss_lasts">
+        <item quantity="one">Avec vos dépenses habituelles, votre argent durerait environ %d mois.</item>
+        <item quantity="many">Avec vos dépenses habituelles, votre argent durerait environ %d mois.</item>
+        <item quantity="other">Avec vos dépenses habituelles, votre argent durerait environ %d mois.</item>
+    </plurals>
+    <plurals name="incomeloss_essentials_only">
+        <item quantity="one">En vous limitant à l’essentiel, il pourrait durer environ %d mois.</item>
+        <item quantity="many">En vous limitant à l’essentiel, il pourrait durer environ %d mois.</item>
+        <item quantity="other">En vous limitant à l’essentiel, il pourrait durer environ %d mois.</item>
     </plurals>
 </resources>

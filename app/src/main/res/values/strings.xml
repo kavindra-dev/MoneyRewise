@@ -266,7 +266,7 @@
 
     <!-- No income for a few months -->
     <string name="incomeloss_title">No income for a few months</string>
-    <string name="incomeloss_subtitle">Let’s see how long your emergency fund can support you.</string>
+    <string name="incomeloss_subtitle">Let’s estimate how long your savings can cover your essentials and everyday spending.</string>
     <string name="field_months">Months</string>
     <string name="essential_monthly">Essential monthly expenses</string>
     <plurals name="needed_for_months">
@@ -318,5 +318,32 @@
     <plurals name="whatif_save_message">
         <item quantity="one">Saving %2$s extra a month gives you %3$s in %1$d month.</item>
         <item quantity="other">Saving %2$s extra a month gives you %3$s in %1$d months.</item>
+    </plurals>
+
+    <!-- Edit / delete, income-loss estimate -->
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_deleting">Deleting…</string>
+    <string name="edit_spend_title">Edit spending</string>
+    <string name="edit_spend_subtitle">Update the details of this spend.</string>
+    <string name="edit_goal_title">Edit goal</string>
+    <string name="edit_goal_subtitle">Update your goal’s details.</string>
+    <string name="delete_spend_title">Delete this spending?</string>
+    <string name="delete_spend_message">%1$s for %2$s will be removed from this month’s spending. This can’t be undone.</string>
+    <string name="spend_deleted">Spending deleted.</string>
+    <string name="incomeloss_monthly_costs">Monthly costs without income</string>
+    <string name="incomeloss_total_month">Total each month</string>
+    <string name="incomeloss_your_money">Money you can use</string>
+    <string name="incomeloss_goal_savings">Saved in goals</string>
+    <string name="incomeloss_total_available">Total available</string>
+    <string name="incomeloss_lasts_less">At your usual spending, your money would last less than a month.</string>
+    <string name="incomeloss_pause_tip">Tip: pause new savings and investments until your income returns, and keep essentials first.</string>
+    <plurals name="incomeloss_lasts">
+        <item quantity="one">At your usual spending, your money would last about %d month.</item>
+        <item quantity="other">At your usual spending, your money would last about %d months.</item>
+    </plurals>
+    <plurals name="incomeloss_essentials_only">
+        <item quantity="one">If you cut back to essentials only, it could last about %d month.</item>
+        <item quantity="other">If you cut back to essentials only, it could last about %d months.</item>
     </plurals>
 </resources>

@@ -97,6 +97,20 @@ val AddGoalSpec = EntryFormSpec(
     typeLabel = R.string.field_goal_type,
 )
 
+/** "Edit spending": the Add New Spending form without the type dropdown (the spend keeps its category). */
+val EditSpendSpec = AddSpendSpec.copy(title = R.string.edit_spend_title, subtitle = R.string.edit_spend_subtitle)
+
+/** "Edit goal": the Add New Goal form, prefilled. */
+val EditGoalSpec = AddGoalSpec.copy(title = R.string.edit_goal_title, subtitle = R.string.edit_goal_subtitle)
+
+@Composable
+fun EditSpendScreen(id: Long, onBack: () -> Unit, onSaved: () -> Unit) =
+    EntryForm(EditSpendSpec, viewModel<EditSpendViewModel>(key = "edit_spend/$id", factory = EditSpendViewModel.factory(id)), onBack, onSaved)
+
+@Composable
+fun EditGoalScreen(id: Long, onBack: () -> Unit, onSaved: () -> Unit) =
+    EntryForm(EditGoalSpec, viewModel<EditGoalViewModel>(key = "edit_goal/$id", factory = EditGoalViewModel.factory(id)), onBack, onSaved)
+
 @Composable
 fun AddBillScreen(onBack: () -> Unit, onSaved: () -> Unit, viewModel: AddBillViewModel = viewModel()) =
     EntryForm(AddBillSpec, viewModel, onBack, onSaved)
@@ -192,8 +206,8 @@ fun EntryFormContent(
             style = spec.fieldStyle,
             groupDigits = true,
         )
-        // Add New Spending and Add New Goal: optional free-text notes (Figma "notes", 150 tall)
-        if (state.needsType) {
+        // Add/Edit spending and goals: optional free-text notes (Figma "notes", 150 tall)
+        if (state.hasNotes) {
             LabeledTextField(
                 label = stringResource(R.string.field_notes),
                 value = state.notes,
