@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  App icon foreground: the white "MR" from the Figma Start screen brand mark (Inter Bold, outlined).
+  Adaptive icon canvas is 108dp; launchers show the middle ~72dp and keep the middle 66dp safe.
+  The glyphs (29.8 × 14.5 in the 50px Figma mark) are scaled ×1.44 to ~43 × 21dp, the same
+  share of the visible icon as the text has in the brand circle, and centred on 54,54.
+  Also used as the monochrome layer for Android 13+ themed icons.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="1.44"
+        android:scaleY="1.44"
+        android:translateX="17.78"
+        android:translateY="18.39">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M10.2642,17.4545H14.0568L18.0625,27.2273H18.233L22.2386,17.4545H26.0312V32H23.0483V22.5327H22.9276L19.1634,31.929H17.1321L13.3679,22.4972H13.2472V32H10.2642V17.4545ZM28.565,32V17.4545H34.3036C35.4021,17.4545 36.3396,17.651 37.1161,18.044C37.8974,18.4323 38.4916,18.9839 38.8988,19.6989C39.3107,20.4091 39.5167,21.2448 39.5167,22.206C39.5167,23.1719 39.3084,24.0028 38.8917,24.6989C38.475,25.3902 37.8713,25.9205 37.0806,26.2898C36.2946,26.6591 35.3429,26.8438 34.2255,26.8438H30.3832V24.3722H33.7283C34.3155,24.3722 34.8031,24.2917 35.1914,24.1307C35.5797,23.9697 35.8685,23.7282 36.0579,23.4062C36.252,23.0843 36.3491,22.6842 36.3491,22.206C36.3491,21.723 36.252,21.3158 36.0579,20.9844C35.8685,20.6529 35.5773,20.402 35.1843,20.2315C34.796,20.0563 34.306,19.9688 33.7141,19.9688H31.6403V32H28.565ZM36.4201,25.3807L40.0352,32H36.6403L33.1033,25.3807H36.4201Z" />
+    </group>
+</vector>

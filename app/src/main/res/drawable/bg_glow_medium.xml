@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exported from Figma (MR) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="180dp"
+    android:viewportWidth="180"
+    android:viewportHeight="180">
+    <path
+        android:fillAlpha="0.08"
+        android:fillColor="#C34D16"
+        android:pathData="M90.0,0 A90.0,90.0 0 1,1 90.0,180 A90.0,90.0 0 1,1 90.0,0 Z" />
+</vector>

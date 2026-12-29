@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- All text the app shows. Translations live in values-xx/strings.xml with the same names. -->
+<resources>
+    <string name="app_name" translatable="false">MoneyRewise</string>
+
+    <!-- Common actions -->
+    <string name="action_continue">Continue</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+    <string name="action_add">Add</string>
+    <string name="action_adding">Adding…</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_removing">Removing…</string>
+    <string name="action_calculate">Calculate</string>
+    <string name="action_verify">Verify</string>
+    <string name="action_back">Back</string>
+    <string name="action_open">Open</string>
+    <string name="action_close">Close</string>
+    <string name="loading">Loading…</string>
+    <string name="field_select">Select</string>
+    <string name="coming_soon">%1$s is coming soon. We’re working on it!</string>
+
+    <!-- Errors shown when the server can’t be reached -->
+    <string name="error_network">We can’t connect right now. Please check your internet connection and try again.</string>
+    <string name="error_server">Something went wrong on our side (error %1$d). Please try again in a moment.</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+
+    <!-- Language -->
+    <string name="language_title">Choose your language</string>
+    <string name="language_device">Device language</string>
+    <string name="language_change_cd">Change language</string>
+
+    <!-- Bottom tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_spending">Spending</string>
+    <string name="tab_goals">Goals</string>
+    <string name="tab_simulator">What if</string>
+    <string name="tab_profile">Profile</string>
+
+    <!-- Splash and Welcome -->
+    <string name="splash_tagline">Your money. Made simple.</string>
+    <string name="welcome_title">Understand your money.</string>
+    <string name="welcome_subtitle">Make better decisions with simple, practical guidance.</string>
+    <string name="welcome_card_title">Your financial coach,\nright in your pocket.</string>
+    <string name="welcome_benefit_1">See where your money goes.</string>
+    <string name="welcome_benefit_2">Spot what could go wrong.</string>
+    <string name="welcome_benefit_3">Know what to do next.</string>
+    <string name="welcome_start">Let’s get started</string>
+
+    <!-- Sign in and verification code -->
+    <string name="signin_title">Sign in with your\nmobile number</string>
+    <string name="signin_subtitle">We’ll send a code to this number\nto keep your account secure.</string>
+    <string name="signin_country_code_cd">Choose country code</string>
+    <string name="signin_phone_placeholder" translatable="false">98765 43210</string>
+    <string name="otp_title">Enter verification code</string>
+    <string name="otp_sent_to">We’ve sent a 6-digit code to %1$s.</string>
+    <string name="otp_resend">Resend code</string>
+    <string name="otp_resend_in">You can resend the code in %1$ds</string>
+    <string name="otp_change_number">Wrong number? Change it</string>
+    <string name="otp_code_hint">Notifications are turned off, so here’s your code: %1$s</string>
+    <string name="otp_channel_name">Sign-in codes</string>
+    <string name="otp_channel_description">Your MoneyRewise verification code</string>
+    <string name="otp_notification_title">Your MoneyRewise sign-in code</string>
+    <string name="otp_notification_security">For your safety, please don’t share this code with anyone.</string>
+    <string name="otp_copy">Copy code</string>
+    <plurals name="otp_notification_text">
+        <item quantity="one">Enter it in the app to continue. It expires in %d minute.</item>
+        <item quantity="other">Enter it in the app to continue. It expires in %d minutes.</item>
+    </plurals>
+
+    <!-- Personal details -->
+    <string name="personal_title">Tell us a little\nabout yourself</string>
+    <string name="personal_subtitle">This helps us personalize your\nfinancial guidance.</string>
+    <string name="field_first_name">First name</string>
+    <string name="field_first_name_placeholder">Rahul</string>
+    <string name="field_last_name">Last name</string>
+    <string name="field_last_name_placeholder">Sharma</string>
+    <string name="field_gender">Gender</string>
+    <string name="gender_male">Male</string>
+    <string name="gender_female">Female</string>
+    <string name="gender_other">Other</string>
+    <string name="gender_prefer_not">Prefer not to say</string>
+    <string name="field_date_of_birth">Date of birth</string>
+    <string name="date_of_birth_placeholder">DD / MM / YYYY</string>
+
+    <!-- 40-30-30 plan -->
+    <string name="plan_title">Give your salary a simple plan</string>
+    <string name="plan_subtitle">A beginner-friendly starting point. You can change it any time.</string>
+    <string name="plan_save_title">SAVE &amp; GROW</string>
+    <string name="plan_save_detail">FD • SIP • Investments • Emergency fund</string>
+    <string name="plan_essentials_title">ESSENTIALS</string>
+    <string name="plan_essentials_detail">Rent • Bills • Groceries • Travel</string>
+    <string name="plan_buffer_title">YOUR BUFFER</string>
+    <string name="plan_buffer_detail">Outings • Shopping • Unplanned expenses</string>
+    <string name="plan_create_own">I’ll create my own</string>
+
+    <!-- Financial setup -->
+    <string name="setup_title">Build your\nfinancial plan</string>
+    <string name="setup_subtitle">We’ll start with the 40–30–30 rule\nand compare it with your real numbers.</string>
+    <string name="setup_show_plan">Show my plan</string>
+    <string name="setup_monthly_salary">Monthly salary</string>
+    <string name="setup_current_balance">Current balance</string>
+    <string name="setup_save_grow_target">Save &amp; Grow target</string>
+    <string name="setup_essentials_target">Essentials target</string>
+    <string name="setup_buffer_target">Buffer target</string>
+    <string name="setup_existing_savings">Existing savings</string>
+    <string name="setup_existing_debt">Existing debt</string>
+    <string name="setup_over_salary">Your targets add up to more than your salary. Please lower one of them.</string>
+    <string name="setup_unallocated">%1$s of your salary isn’t assigned yet.</string>
+
+    <!-- Home -->
+    <string name="greeting_morning">Good morning,</string>
+    <string name="greeting_afternoon">Good afternoon,</string>
+    <string name="greeting_evening">Good evening,</string>
+    <string name="home_name_fallback">there</string>
+    <string name="home_status_on_track">You’re on track this month. Keep it up!</string>
+    <string name="home_status_off_track">You’re spending more than planned this month.</string>
+    <string name="home_open_notifications">Open notifications</string>
+    <string name="legend_spending">Spending</string>
+    <string name="legend_saving">Saving</string>
+    <string name="legend_goals">Goals</string>
+    <string name="legend_essentials">Essentials</string>
+    <string name="home_no_spending">No spending added this month yet.</string>
+    <string name="home_available">Available this month</string>
+    <string name="home_after_planned">After planned expenses</string>
+    <string name="metric_income">Income</string>
+    <string name="metric_essentials">Essentials</string>
+    <string name="metric_spending">Spending</string>
+    <string name="metric_savings">Savings</string>
+    <string name="insight_title">%1$s spending is higher than usual</string>
+    <string name="insight_message">You’ve spent %1$s this month, %2$s more than usual.</string>
+    <string name="insight_impact">If this continues, that’s about %1$s extra in a year.</string>
+    <string name="insight_action">Set a %1$s monthly limit →</string>
+    <string name="home_limit_saved">Monthly limit of %1$s saved.</string>
+
+    <!-- Spending -->
+    <string name="spending_title">Where your money goes</string>
+    <string name="spending_subtitle">Compare this month’s spending with your usual pattern.</string>
+    <string name="spending_empty">You haven’t added any spending this month. Tap + to add your first one.</string>
+    <string name="spending_add">Add spending</string>
+    <string name="trend_normal">→ Normal</string>
+    <string name="trend_new">New</string>
+    <string name="trend_new_this_month">New this month</string>
+    <string name="trend_more_than_usual">↑ %1$s more than usual</string>
+    <string name="trend_less_than_usual">↓ %1$s less than usual</string>
+    <string name="spend_names_more">+%1$d more</string>
+    <string name="spending_detail_subtitle">Everything you’ve spent on this so far this month.</string>
+    <string name="spending_detail_empty">Nothing spent here this month.</string>
+    <string name="spent_this_month">Spent this month</string>
+    <string name="spending_items">Items</string>
+    <plurals name="item_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+
+    <!-- Goals -->
+    <string name="goals_title">Your goals</string>
+    <string name="goals_subtitle">Small, steady contributions make big goals easier.</string>
+    <string name="goals_empty">You don’t have any goals yet. Tap + to create your first one.</string>
+    <string name="goals_add">Add goal</string>
+    <string name="goal_progress">%1$s of %2$s</string>
+    <string name="goal_add_money">+ Add money</string>
+    <string name="money_added">%1$s added to %2$s.</string>
+    <string name="money_removed">%1$s removed from %2$s.</string>
+    <string name="your_goal">your goal</string>
+    <string name="add_money">Add money</string>
+    <string name="add_money_title">Add money to %1$s</string>
+    <string name="field_amount">Amount</string>
+    <string name="amount_placeholder">Enter an amount</string>
+    <string name="add_money_remaining">%1$s left to reach this goal</string>
+
+    <!-- Item detail -->
+    <string name="detail_missing">This item no longer exists.</string>
+    <string name="detail_notes">Notes</string>
+    <string name="detail_no_notes">No notes added.</string>
+    <string name="no_end_date">No end date</string>
+    <string name="remove_title">Remove %1$s?</string>
+    <string name="remove_message">This removes the %1$s you added on %2$s and lowers the amount saved for %3$s. This can’t be undone.</string>
+    <string name="remove_cd">Remove %1$s from %2$s</string>
+    <string name="saved_so_far">Saved so far</string>
+    <string name="goal_reached">Goal reached. Well done!</string>
+    <string name="goal_left">%1$s left to reach %2$s</string>
+    <string name="contribution_history">Contribution history</string>
+    <string name="contribution_empty">No money added yet. Tap Add money to get started.</string>
+    <string name="saved_at_start">Saved when the goal was created</string>
+
+    <!-- Add bill / spending / goal -->
+    <string name="add_bill_title">Add an upcoming bill</string>
+    <string name="add_bill_subtitle">Money you need to set aside before your next salary.</string>
+    <string name="field_date">Date</string>
+    <string name="field_bill_name">Bill name</string>
+    <string name="field_bill_name_placeholder">Electricity bill</string>
+    <string name="add_spend_title">Add spending</string>
+    <string name="add_spend_subtitle">Keep track of what you spend so your plan stays accurate.</string>
+    <string name="field_spend_for">What was it for?</string>
+    <string name="field_spend_for_placeholder">Dinner with friends</string>
+    <string name="field_spend_type">Spending type</string>
+    <string name="spend_type_essentials">Essentials</string>
+    <string name="spend_type_spending">Everyday spending</string>
+    <string name="spend_type_other">Other</string>
+    <string name="add_goal_title">Add a new goal</string>
+    <string name="add_goal_subtitle">Set a goal and start saving for it, one step at a time.</string>
+    <string name="field_goal_end_date">Target date</string>
+    <string name="field_goal_name">Goal name</string>
+    <string name="field_goal_name_placeholder">Trip to Goa</string>
+    <string name="field_goal_type">Goal type</string>
+    <string name="goal_type_saving">Saving</string>
+    <string name="goal_type_investment">Investment</string>
+    <string name="goal_type_new">Something new</string>
+    <string name="field_notes">Notes</string>
+    <string name="field_notes_placeholder">Add any details you’d like to remember.</string>
+    <string name="date_placeholder">DD/MM/YYYY</string>
+
+    <!-- Upcoming bills -->
+    <string name="bills_title">Upcoming bills</string>
+    <string name="bills_subtitle">Money you need to set aside before your next salary.</string>
+    <string name="bills_empty">No upcoming bills. Tap + to add one.</string>
+    <string name="bills_total">Bills due before your next salary</string>
+    <string name="bills_add">Add bill</string>
+
+    <!-- Notifications -->
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_subtitle">All your updates in one place.</string>
+    <string name="notifications_empty">You’re all caught up. No notifications yet.</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Your profile</string>
+    <string name="profile_subtitle">Manage your plan and preferences.</string>
+    <string name="profile_personal_info">Personal information</string>
+    <string name="profile_financial_plan">Financial plan</string>
+    <string name="profile_bills">Upcoming bills</string>
+    <string name="profile_notifications">Notifications</string>
+    <string name="profile_language">Language</string>
+    <string name="profile_privacy">Privacy &amp; security</string>
+    <string name="profile_help">Help &amp; support</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_confirm_title">Sign out?</string>
+    <string name="sign_out_confirm_message">To sign in again, you’ll need your mobile number and a new verification code.</string>
+
+    <!-- What-if simulator -->
+    <string name="simulator_title">What if…</string>
+    <string name="simulator_subtitle">See how one change could affect your financial future.</string>
+    <string name="scenario_salary">My salary goes up or down</string>
+    <string name="scenario_no_income">I have no income for a few months</string>
+    <string name="scenario_expenses">My expenses go up</string>
+    <string name="scenario_save_extra">I save a little extra</string>
+    <string name="scenario_can_i_buy">Can I afford this?</string>
+
+    <!-- Can I buy this? -->
+    <string name="canibuy_title">Can I buy this?</string>
+    <string name="canibuy_subtitle">We’ll check this purchase against your real commitments.</string>
+    <string name="field_item_name">Item name</string>
+    <string name="field_item_name_placeholder">Headphones</string>
+    <string name="field_item_cost">Item cost</string>
+    <string name="canibuy_check">Check now</string>
+    <string name="canibuy_result_title">Here’s what we found</string>
+    <string name="safe_to_spend">Safe to spend</string>
+    <string name="after_purchase">After this purchase: %1$s</string>
+    <string name="verdict_go">Go ahead</string>
+    <string name="verdict_go_message">You can buy it and still cover your upcoming bills of %1$s.</string>
+    <string name="verdict_wait">Maybe wait a little</string>
+    <string name="verdict_wait_message">You can afford it, but bills of %1$s are still due.</string>
+    <string name="verdict_not_now">Not right now</string>
+    <string name="verdict_not_now_message">This is more than you can safely spend this month.</string>
+
+    <!-- No income for a few months -->
+    <string name="incomeloss_title">No income for a few months</string>
+    <string name="incomeloss_subtitle">Let’s estimate how long your savings can cover your essentials and everyday spending.</string>
+    <string name="field_months">Months</string>
+    <string name="essential_monthly">Essential monthly expenses</string>
+    <plurals name="needed_for_months">
+        <item quantity="one">Needed for %d month</item>
+        <item quantity="other">Needed for %d months</item>
+    </plurals>
+    <string name="shortfall">Shortfall: %1$s</string>
+    <plurals name="fund_covers">
+        <item quantity="one">Your emergency fund covers about %d month.</item>
+        <item quantity="other">Your emergency fund covers about %d months.</item>
+    </plurals>
+    <string name="build_another">Next step: save another %1$s.</string>
+    <string name="youre_covered">You’re covered</string>
+
+    <!-- Salary change / higher expenses / save extra -->
+    <string name="whatif_salary_title">Salary change</string>
+    <string name="whatif_salary_subtitle">See how a new salary changes your 40–30–30 targets.</string>
+    <string name="whatif_salary_input">New monthly salary</string>
+    <string name="whatif_expenses_title">Higher expenses</string>
+    <string name="whatif_expenses_subtitle">See what higher monthly costs leave you with each month.</string>
+    <string name="whatif_expenses_input">Extra monthly expenses</string>
+    <string name="whatif_save_title">Save extra</string>
+    <string name="whatif_save_subtitle">See what saving a little extra each month adds up to.</string>
+    <string name="whatif_save_input">Extra savings each month</string>
+    <string name="heads_up">Heads up</string>
+    <string name="looks_good">Looks good</string>
+    <string name="row_current_salary">Current salary</string>
+    <string name="row_new_salary">New salary</string>
+    <string name="row_change_each_month">Change each month</string>
+    <string name="row_savings_change_year">Savings change in a year</string>
+    <string name="row_expenses_now">Monthly expenses now</string>
+    <string name="row_expenses_after">Monthly expenses after</string>
+    <string name="row_available_after">Left each month after</string>
+    <string name="row_extra_cost_year">Extra cost in a year</string>
+    <plurals name="row_saved_in_months">
+        <item quantity="one">Saved in %d month</item>
+        <item quantity="other">Saved in %d months</item>
+    </plurals>
+    <string name="row_returns">Returns included</string>
+    <string name="row_goal_reached_in">%1$s: reached in</string>
+    <plurals name="duration_months">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <string name="whatif_salary_up_message">If you keep your plan, you’d save %1$s more a year.</string>
+    <string name="whatif_salary_down_message">Your essentials target would drop to %1$s. Please check that your fixed costs still fit.</string>
+    <string name="whatif_expenses_short_message">You’d be short by %1$s each month.</string>
+    <string name="whatif_expenses_ok_message">You’d have %1$s left each month, which is %2$s less over a year.</string>
+    <plurals name="whatif_save_message">
+        <item quantity="one">Saving %2$s extra a month gives you %3$s in %1$d month.</item>
+        <item quantity="other">Saving %2$s extra a month gives you %3$s in %1$d months.</item>
+    </plurals>
+
+    <!-- Edit / delete, income-loss estimate -->
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_deleting">Deleting…</string>
+    <string name="edit_spend_title">Edit spending</string>
+    <string name="edit_spend_subtitle">Update the details of this spend.</string>
+    <string name="edit_goal_title">Edit goal</string>
+    <string name="edit_goal_subtitle">Update your goal’s details.</string>
+    <string name="delete_spend_title">Delete this spending?</string>
+    <string name="delete_spend_message">%1$s for %2$s will be removed from this month’s spending. This can’t be undone.</string>
+    <string name="spend_deleted">Spending deleted.</string>
+    <string name="incomeloss_monthly_costs">Monthly costs without income</string>
+    <string name="incomeloss_total_month">Total each month</string>
+    <string name="incomeloss_your_money">Money you can use</string>
+    <string name="incomeloss_goal_savings">Saved in goals</string>
+    <string name="incomeloss_total_available">Total available</string>
+    <string name="incomeloss_lasts_less">At your usual spending, your money would last less than a month.</string>
+    <string name="incomeloss_pause_tip">Tip: pause new savings and investments until your income returns, and keep essentials first.</string>
+    <plurals name="incomeloss_lasts">
+        <item quantity="one">At your usual spending, your money would last about %d month.</item>
+        <item quantity="other">At your usual spending, your money would last about %d months.</item>
+    </plurals>
+    <plurals name="incomeloss_essentials_only">
+        <item quantity="one">If you cut back to essentials only, it could last about %d month.</item>
+        <item quantity="other">If you cut back to essentials only, it could last about %d months.</item>
+    </plurals>
+</resources>
