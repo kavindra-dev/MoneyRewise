@@ -38,6 +38,9 @@
     <string name="signin_title">使用手机号\n登录</string>
     <string name="signin_subtitle">我们会向这个号码发送验证码，\n保护你的账户安全。</string>
     <string name="signin_country_code_cd">选择国家/地区代码</string>
+    <string name="signin_choose_country">选择您的国家/地区</string>
+    <string name="signin_search_country">搜索国家/地区或区号</string>
+    <string name="signin_no_country">没有匹配的国家/地区</string>
     <string name="otp_title">输入验证码</string>
     <string name="otp_sent_to">我们已向 %1$s 发送了 6 位验证码。</string>
     <string name="otp_resend">重新发送验证码</string>

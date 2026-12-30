@@ -1,5 +1,19 @@
 package com.developer.yunay.moneyrewise.ui.screens.auth
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.developer.yunay.moneyrewise.ui.theme.SubtleSurface
 import androidx.compose.ui.res.stringResource
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -25,8 +39,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -69,11 +81,11 @@ fun SignInScreen(onContinue: () -> Unit, viewModel: SignInViewModel = viewModel(
         viewModel.submit(onContinue)
     }
     ErrorToast(state.error, viewModel::errorShown)
+    LaunchedEffect(Unit) { viewModel.suggestCountry(Countries.guess(context)) }
     SignInContent(
         state = state,
-        countryCodes = viewModel.countryCodes,
         onPhoneChange = viewModel::onPhoneChange,
-        onCountryCodeChange = viewModel::onCountryCodeChange,
+        onCountryChange = viewModel::onCountryChange,
         onContinue = {
             if (!state.isValid || state.isBusy) return@SignInContent
             if (OtpNotifier.canNotify(context)) viewModel.submit(onContinue)
@@ -86,12 +98,18 @@ fun SignInScreen(onContinue: () -> Unit, viewModel: SignInViewModel = viewModel(
 @Composable
 fun SignInContent(
     state: SignInUiState,
-    countryCodes: List<String>,
     onPhoneChange: (String) -> Unit,
-    onCountryCodeChange: (String) -> Unit,
+    onCountryChange: (Country) -> Unit,
     onContinue: () -> Unit,
 ) {
     var showCodes by remember { mutableStateOf(false) }
+    if (showCodes) {
+        CountryPickerSheet(
+            selected = state.country,
+            onSelect = { onCountryChange(it); showCodes = false },
+            onDismiss = { showCodes = false },
+        )
+    }
 
     FormScreenLayout(
         bottomAction = {
@@ -110,19 +128,22 @@ fun SignInContent(
             modifier = Modifier.fillMaxWidth().height(58.dp)
         ) {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box {
-                    Row(Modifier.clickable { showCodes = true }, verticalAlignment = Alignment.CenterVertically) {
-                        Text(state.countryCode, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
-                        Image(painterResource(R.drawable.img_chevron), contentDescription = stringResource(R.string.signin_country_code_cd), modifier = Modifier.size(16.dp))
-                    }
-                    DropdownMenu(expanded = showCodes, onDismissRequest = { showCodes = false }) {
-                        countryCodes.forEach { code ->
-                            DropdownMenuItem(text = { Text(code) }, onClick = {
-                                onCountryCodeChange(code); showCodes = false
-                            })
-                        }
-                    }
+                val pickCd = stringResource(R.string.signin_country_code_cd)
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { showCodes = true }
+                        .semantics(mergeDescendants = true) { contentDescription = "$pickCd: ${state.country.name()} ${state.countryCode}" }
+                        .padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(state.country.flag, fontSize = 20.sp)
+                    Spacer(Modifier.width(6.dp))
+                    Text(state.countryCode, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
+                    Image(painterResource(R.drawable.img_chevron), contentDescription = null, modifier = Modifier.size(16.dp))
                 }
+                Spacer(Modifier.width(4.dp))
+                Box(Modifier.width(1.dp).height(24.dp).background(BorderLight))
                 Spacer(Modifier.width(8.dp))
                 val style = TextStyle(fontSize = 16.sp, color = TextPrimary)
                 BasicTextField(
@@ -134,7 +155,7 @@ fun SignInContent(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     modifier = Modifier.weight(1f),
                     decorationBox = { inner ->
-                        if (state.phoneNumber.isEmpty()) Text(stringResource(R.string.signin_phone_placeholder), style = style.copy(color = TextSecondary.copy(alpha = 0.6f)))
+                        if (state.phoneNumber.isEmpty()) Text(state.country.example, style = style.copy(color = TextSecondary.copy(alpha = 0.6f)))
                         inner()
                     }
                 )
@@ -146,5 +167,65 @@ fun SignInContent(
 @PhonePreview
 @Composable
 private fun SignInPreview() = PreviewTheme {
-    SignInContent(SignInUiState(phoneNumber = "9876543210"), listOf("+91"), {}, {}, {})
+    SignInContent(SignInUiState(phoneNumber = "9876543210"), {}, {}, {})
+}
+
+/** Searchable list of every country: flag, name in the app's language and calling code. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CountryPickerSheet(selected: Country, onSelect: (Country) -> Unit, onDismiss: () -> Unit) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var query by remember { mutableStateOf("") }
+    val locale = LocalConfiguration.current.locales[0]
+    val sorted = remember(locale) { Countries.sorted(locale) }
+    // The current country first, then everything else by name
+    val shown = remember(query, sorted, selected) {
+        val found = Countries.search(sorted, query, locale)
+        if (query.isBlank()) listOf(selected) + found.filterNot { it == selected } else found
+    }
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = SurfaceWhite) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+            Text(stringResource(R.string.signin_choose_country), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Spacer(Modifier.height(12.dp))
+            Surface(shape = RoundedCornerShape(12.dp), color = SubtleSurface, border = BorderStroke(1.dp, BorderLight), modifier = Modifier.fillMaxWidth()) {
+                val style = TextStyle(fontSize = 15.sp, color = TextPrimary)
+                BasicTextField(
+                    value = query,
+                    onValueChange = { query = it.take(40) },
+                    singleLine = true,
+                    textStyle = style,
+                    cursorBrush = SolidColor(PrimaryNavy),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                    decorationBox = { inner ->
+                        Box {
+                            if (query.isEmpty()) Text(stringResource(R.string.signin_search_country), style = style.copy(color = TextSecondary.copy(alpha = 0.6f)))
+                            inner()
+                        }
+                    },
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            if (shown.isEmpty()) {
+                Text(stringResource(R.string.signin_no_country), fontSize = 14.sp, color = TextSecondary, modifier = Modifier.padding(vertical = 24.dp))
+            }
+            LazyColumn(Modifier.fillMaxWidth().fillMaxHeight(0.75f)) {
+                items(shown, key = { it.iso }) { c ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (c == selected) SubtleSurface else SurfaceWhite)
+                            .clickable { onSelect(c) }
+                            .padding(horizontal = 8.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(c.flag, fontSize = 22.sp)
+                        Spacer(Modifier.width(12.dp))
+                        Text(c.name(locale), fontSize = 15.sp, color = TextPrimary, fontWeight = if (c == selected) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(1f))
+                        Text(c.dialCode, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary)
+                    }
+                }
+            }
+        }
+    }
 }

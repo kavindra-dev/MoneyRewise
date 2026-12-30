@@ -12,25 +12,29 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class SignInUiState(
-    val countryCode: String = "+91",
+    val country: Country = Countries.india,
     val phoneNumber: String = "",
     val isBusy: Boolean = false,
     val error: String? = null,
+    /** True once the user picked a country, so the phone's own country no longer replaces it. */
+    val countryChosen: Boolean = false,
 ) {
-    val digits: String get() = phoneNumber.filter { it.isDigit() }
-    val isValid: Boolean get() = digits.length == 10
-    /** "98765 43210" style formatting used in the design. */
-    val formatted: String get() = if (digits.length > 5) "${digits.take(5)} ${digits.drop(5)}" else digits
+    val countryCode: String get() = country.dialCode
+    val isValid: Boolean get() = country.isValid(phoneNumber)
+    /** "98765 43210" for India, "(555) 123-4567" for +1, plain digits elsewhere. */
+    val formatted: String get() = country.format(phoneNumber)
 }
 
 class SignInViewModel(private val repository: FinanceRepository = FinanceRepository) : ViewModel() {
     private val _uiState = MutableStateFlow(SignInUiState())
     val uiState: StateFlow<SignInUiState> = _uiState.asStateFlow()
 
-    val countryCodes = listOf("+91", "+1", "+44", "+61", "+971")
+    /** Longest number allowed anywhere (ITU: 15 digits with the country code), plus a typed leading 0. */
+    fun onPhoneChange(value: String) = _uiState.update { it.copy(phoneNumber = value.filter(Char::isDigit).take(16)) }
+    fun onCountryChange(country: Country) = _uiState.update { it.copy(country = country, countryChosen = true) }
 
-    fun onPhoneChange(value: String) = _uiState.update { it.copy(phoneNumber = value.filter(Char::isDigit).take(10)) }
-    fun onCountryCodeChange(code: String) = _uiState.update { it.copy(countryCode = code) }
+    /** The phone's own country (SIM / network / region), used until the user picks one. */
+    fun suggestCountry(country: Country) = _uiState.update { if (it.countryChosen) it else it.copy(country = country) }
     fun errorShown() = _uiState.update { it.copy(error = null) }
 
     /** "Continue": asks the API to send the code, then opens the OTP screen. */

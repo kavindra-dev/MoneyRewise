@@ -38,6 +38,9 @@
     <string name="signin_title">Mag-sign in gamit ang iyong\nmobile number</string>
     <string name="signin_subtitle">Magpapadala kami ng code sa numerong ito\npara manatiling ligtas ang account mo.</string>
     <string name="signin_country_code_cd">Pumili ng country code</string>
+    <string name="signin_choose_country">Piliin ang iyong bansa</string>
+    <string name="signin_search_country">Maghanap ng bansa o code</string>
+    <string name="signin_no_country">Walang tugmang bansa</string>
     <string name="otp_title">Ilagay ang verification code</string>
     <string name="otp_sent_to">Nagpadala kami ng 6-digit na code sa %1$s.</string>
     <string name="otp_resend">Ipadalang muli ang code</string>
