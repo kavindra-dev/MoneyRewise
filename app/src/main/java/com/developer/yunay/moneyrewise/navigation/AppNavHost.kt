@@ -55,6 +55,14 @@ import com.developer.yunay.moneyrewise.ui.screens.splash.SplashScreen
 import com.developer.yunay.moneyrewise.ui.screens.start.StartScreen
 import com.developer.yunay.moneyrewise.ui.screens.welcome.WelcomeScreen
 
+import com.developer.yunay.moneyrewise.data.money.WealthKind
+import com.developer.yunay.moneyrewise.ui.screens.money.AccountsScreen
+import com.developer.yunay.moneyrewise.ui.screens.money.EmiCheckScreen
+import com.developer.yunay.moneyrewise.ui.screens.money.ForecastScreen
+import com.developer.yunay.moneyrewise.ui.screens.money.MoneyScoreScreen
+import com.developer.yunay.moneyrewise.ui.screens.money.MyMoneyScreen
+import com.developer.yunay.moneyrewise.ui.screens.money.WealthEditScreen
+
 private const val ANIM_MS = 350
 
 /** Screens before the app proper: a notification's screen waits until these are past. */
@@ -181,6 +189,9 @@ fun AppNavHost(modifier: Modifier = Modifier, navController: NavHostController =
                 onTabSelected = navController::navigateToTab,
                 onOpenNotifications = { navController.go(Routes.NOTIFICATIONS) },
                 onOpenSpending = { navController.navigateToTab(BottomTab.Spending) },
+                onOpenForecast = { navController.go(Routes.FORECAST) },
+                onOpenScore = { navController.go(Routes.MONEY_SCORE) },
+                onOpenMyMoney = { navController.go(Routes.MY_MONEY) },
             )
         }
         composable(Routes.SPENDING) {
@@ -189,6 +200,8 @@ fun AppNavHost(modifier: Modifier = Modifier, navController: NavHostController =
                 onAddSpend = { navController.go(Routes.ADD_SPEND) },
                 onOpenCategory = { id -> navController.go(Routes.spendingDetail(id)) },
                 onOpenSpend = { id -> navController.go(Routes.itemDetail(DetailSource.Spending, id)) },
+                onOpenForecast = { navController.go(Routes.FORECAST) },
+                onOpenRecurring = { navController.go(Routes.RECURRING) },
             )
         }
         composable(
@@ -246,6 +259,7 @@ fun AppNavHost(modifier: Modifier = Modifier, navController: NavHostController =
                         Scenario.SalaryChange -> { navController.go(Routes.whatIf(WhatIfKind.SalaryChange)); true }
                         Scenario.ExpensesIncrease -> { navController.go(Routes.whatIf(WhatIfKind.ExpensesIncrease)); true }
                         Scenario.SaveExtra -> { navController.go(Routes.whatIf(WhatIfKind.SaveExtra)); true }
+                        Scenario.LoanCheck -> { navController.go(Routes.EMI_CHECK); true }
                     }
                 }
             )
@@ -261,6 +275,9 @@ fun AppNavHost(modifier: Modifier = Modifier, navController: NavHostController =
                         ProfileItem.Notifications -> { navController.go(Routes.NOTIFICATIONS); true }
                         ProfileItem.MonthlyReport -> { navController.go(Routes.report()); true }
                         ProfileItem.Recurring -> { navController.go(Routes.RECURRING); true }
+                        ProfileItem.MyMoney -> { navController.go(Routes.MY_MONEY); true }
+                        ProfileItem.Forecast -> { navController.go(Routes.FORECAST); true }
+                        ProfileItem.MoneyScore -> { navController.go(Routes.MONEY_SCORE); true }
                         else -> false
                     }
                 },
@@ -287,6 +304,32 @@ fun AppNavHost(modifier: Modifier = Modifier, navController: NavHostController =
             arguments = listOf(navArgument("month") { type = NavType.StringType; nullable = true; defaultValue = null }),
         ) {
             MonthlyReportScreen(onBack = { navController.back() })
+        }
+        composable(Routes.FORECAST) {
+            ForecastScreen(onBack = { navController.back() }, onOpenAccounts = { navController.go(Routes.ACCOUNTS) })
+        }
+        composable(Routes.MONEY_SCORE) {
+            MoneyScoreScreen(onBack = { navController.back() })
+        }
+        composable(Routes.MY_MONEY) {
+            MyMoneyScreen(
+                onBack = { navController.back() },
+                onOpenAccounts = { navController.go(Routes.ACCOUNTS) },
+                onEdit = { kind, id -> navController.go(Routes.wealthEdit(kind, id)) },
+            )
+        }
+        composable(Routes.ACCOUNTS) {
+            AccountsScreen(onBack = { navController.back() })
+        }
+        composable(
+            Routes.WEALTH_EDIT,
+            arguments = listOf(navArgument("kind") { type = NavType.StringType }, navArgument("id") { type = NavType.LongType }),
+        ) { entry ->
+            val kind = entry.arguments?.getString("kind")?.let { k -> WealthKind.entries.firstOrNull { it.name == k } } ?: WealthKind.Income
+            WealthEditScreen(kind = kind, id = entry.arguments?.getLong("id") ?: 0L, onBack = { navController.back() })
+        }
+        composable(Routes.EMI_CHECK) {
+            EmiCheckScreen(onBack = { navController.back() })
         }
         composable(Routes.NOTIFICATIONS) {
             NotificationsScreen(onBack = { navController.back() })

@@ -35,8 +35,10 @@ fun AddMoneyDialog(
     isBusy: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (Long) -> Unit,
+    /** Filled in when the goal planner suggests an amount. */
+    initialAmount: Long = 0,
 ) {
-    var amount by rememberSaveable { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf(if (initialAmount > 0) initialAmount.toString() else "") }
     val value = amount.parseAmount()
     AlertDialog(
         onDismissRequest = onDismiss,

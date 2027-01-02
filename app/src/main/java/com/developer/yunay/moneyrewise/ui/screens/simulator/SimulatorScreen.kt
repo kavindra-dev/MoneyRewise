@@ -31,6 +31,7 @@ enum class Scenario(@StringRes val title: Int) {
     ExpensesIncrease(R.string.scenario_expenses),
     SaveExtra(R.string.scenario_save_extra),
     CanIBuy(R.string.scenario_can_i_buy),
+    LoanCheck(R.string.scenario_loan),
 }
 
 /** Figma "14 What-If Simulator". */

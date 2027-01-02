@@ -47,6 +47,16 @@ object Routes {
     /** Monthly report; month is "2026-12" (this month when left out). */
     const val REPORT = "report?month={month}"
     fun report(month: String? = null) = if (month == null) "report" else "report?month=$month"
+
+    // My money
+    const val FORECAST = "forecast"
+    const val MONEY_SCORE = "money_score"
+    const val MY_MONEY = "my_money"
+    const val ACCOUNTS = "accounts"
+    /** Add ({id} 0) or edit an income source, investment or loan; {kind} is a WealthKind name. */
+    const val WEALTH_EDIT = "wealth/{kind}/{id}"
+    fun wealthEdit(kind: com.developer.yunay.moneyrewise.data.money.WealthKind, id: Long) = "wealth/${kind.name}/$id"
+    const val EMI_CHECK = "emi_check"
 }
 
 /**

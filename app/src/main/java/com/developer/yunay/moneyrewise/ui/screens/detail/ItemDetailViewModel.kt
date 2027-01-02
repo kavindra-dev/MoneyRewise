@@ -47,8 +47,9 @@ class ItemDetailViewModel(
     private val error = MutableStateFlow<String?>(null)
 
     private val item = when (source) {
-        DetailSource.Spending -> repository.categories.map { cats ->
-            cats.asSequence().flatMap { it.spends }.firstOrNull { it.id == id }
+        // This month's spends, or those of another month picked on the Spending tab
+        DetailSource.Spending -> combine(repository.categories, repository.shownCategories) { now, shown ->
+            (now + shown).asSequence().flatMap { it.spends }.firstOrNull { it.id == id }
                 ?.let { ItemDetail(it.spendFor, "Date", it.longDate, "Amount", it.amount, it.note) }
         }
         DetailSource.Goal -> combine(repository.goals, repository.goalContributions) { goals, history ->

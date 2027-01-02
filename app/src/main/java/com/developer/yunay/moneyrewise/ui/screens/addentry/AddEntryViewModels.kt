@@ -9,6 +9,10 @@ import com.developer.yunay.moneyrewise.data.model.SpendType
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.developer.yunay.moneyrewise.data.model.Spend
+import com.developer.yunay.moneyrewise.data.model.RecurringSpend
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 import com.developer.yunay.moneyrewise.data.repository.FinanceRepository
 import com.developer.yunay.moneyrewise.util.parseAmount
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -86,25 +90,77 @@ class AddSpendViewModel(private val repository: FinanceRepository = FinanceRepos
     }
 }
 
-/** "Edit spending" -> PUT /expenses/{id}. Prefilled from the cached Spending list; the category is kept. */
+/**
+ * "Edit spending" -> PUT /expenses/{id}. Prefilled from the cached Spending list; the category is kept.
+ * "Repeat every month" shows whether a repeating spend with this name on this day exists: turning it on
+ * starts one from the next monthly date after today, turning it off stops it (spends already added stay).
+ */
 class EditSpendViewModel(private val id: Long, private val repository: FinanceRepository = FinanceRepository) :
-    EntryFormViewModel(EntryFormState(hasNotes = true)) {
+    EntryFormViewModel(EntryFormState(hasNotes = true, canRepeat = true)) {
+    private var original: Spend? = null
+    private var repeatingId: Long? = null
+
     init {
         viewModelScope.launch {
             val spend = find() ?: runCatching { repository.refreshSpending() }.let { find() }
-            if (spend != null) _uiState.update {
-                it.copy(date = spend.formDate, name = spend.spendFor, amount = spend.amount.toString(), notes = spend.note)
+            val repeats = repository.recurring.value ?: runCatching { repository.refreshRecurring() }.let { repository.recurring.value }
+            if (spend != null) {
+                original = spend
+                repeatingId = repeats.orEmpty().firstOrNull { matches(it, spend) }?.id
+                _uiState.update {
+                    it.copy(
+                        date = spend.formDate, name = spend.spendFor, amount = spend.amount.toString(), notes = spend.note,
+                        repeat = repeatingId != null,
+                    )
+                }
             }
         }
     }
 
-    private fun find() = repository.categories.value.asSequence().flatMap { it.spends }.firstOrNull { it.id == id }
+    private fun find() = repository.knownSpends().firstOrNull { it.id == id }
 
-    override suspend fun persist(state: EntryFormState) =
-        repository.updateSpend(id, state.date, state.name.trim(), state.amountValue, state.notes.trim())
+    override suspend fun persist(state: EntryFormState) {
+        val name = state.name.trim()
+        val notes = state.notes.trim()
+        repository.updateSpend(id, state.date, name, state.amountValue, notes)
+        val spend = original ?: return
+        val existing = repeatingId
+        when {
+            state.repeat && existing == null -> {
+                val day = parseFormDate(state.date) ?: parseIso(spend.isoDate) ?: return
+                repository.startRepeatingSpend(
+                    spend.copy(spendFor = name, amount = state.amountValue, note = notes), nextMonthlyAfter(day, LocalDate.now()),
+                )
+            }
+            state.repeat && existing != null -> repository.updateRecurringSpend(existing, name, state.amountValue, notes)
+            !state.repeat && existing != null -> repository.deleteRecurring(existing)
+        }
+    }
 
     companion object {
         fun factory(id: Long): ViewModelProvider.Factory = viewModelFactory { initializer { EditSpendViewModel(id) } }
+
+        /** A repeating spend "is" this spend when the name matches and it falls on the spend's day of the month. */
+        internal fun matches(r: RecurringSpend, spend: Spend): Boolean {
+            val day = parseIso(spend.isoDate)?.dayOfMonth ?: return false
+            val lastDay = parseIso(spend.isoDate)!!.lengthOfMonth()
+            return r.spendFor.trim().equals(spend.spendFor.trim(), ignoreCase = true) &&
+                (r.dayOfMonth == day || (day == lastDay && r.dayOfMonth > lastDay))
+        }
+
+        /** The first date on [date]'s day of the month (the last day in shorter months) that is after [today] and after [date]. */
+        internal fun nextMonthlyAfter(date: LocalDate, today: LocalDate): LocalDate {
+            var m = YearMonth.from(date).plusMonths(1)
+            while (true) {
+                val d = m.atDay(minOf(date.dayOfMonth, m.lengthOfMonth()))
+                if (d.isAfter(today)) return d
+                m = m.plusMonths(1)
+            }
+        }
+
+        private fun parseIso(v: String): LocalDate? = runCatching { LocalDate.parse(v) }.getOrNull()
+        private fun parseFormDate(v: String): LocalDate? =
+            runCatching { LocalDate.parse(v, DateTimeFormatter.ofPattern("dd/MM/yyyy")) }.getOrNull()
     }
 }
 

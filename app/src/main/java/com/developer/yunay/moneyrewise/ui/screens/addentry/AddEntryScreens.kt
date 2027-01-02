@@ -104,7 +104,9 @@ val AddGoalSpec = EntryFormSpec(
 )
 
 /** "Edit spending": the Add New Spending form without the type dropdown (the spend keeps its category). */
-val EditSpendSpec = AddSpendSpec.copy(title = R.string.edit_spend_title, subtitle = R.string.edit_spend_subtitle)
+val EditSpendSpec = AddSpendSpec.copy(
+    title = R.string.edit_spend_title, subtitle = R.string.edit_spend_subtitle, repeatHint = R.string.field_repeat_spend_edit_hint,
+)
 
 /** "Edit goal": the Add New Goal form, prefilled. */
 val EditGoalSpec = AddGoalSpec.copy(title = R.string.edit_goal_title, subtitle = R.string.edit_goal_subtitle)

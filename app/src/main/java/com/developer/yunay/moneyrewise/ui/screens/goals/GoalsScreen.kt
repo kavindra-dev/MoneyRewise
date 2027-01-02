@@ -1,5 +1,13 @@
 package com.developer.yunay.moneyrewise.ui.screens.goals
 
+import com.developer.yunay.moneyrewise.data.money.GoalPlan
+import com.developer.yunay.moneyrewise.ui.screens.money.MoneyViewModel
+import com.developer.yunay.moneyrewise.ui.screens.money.goalStatusColor
+import com.developer.yunay.moneyrewise.ui.screens.money.goalStatusText
+import com.developer.yunay.moneyrewise.ui.screens.money.priorityLabel
+import com.developer.yunay.moneyrewise.ui.theme.SuccessContainer
+import com.developer.yunay.moneyrewise.ui.theme.SuccessGreen
+
 import androidx.compose.ui.res.stringResource
 import com.developer.yunay.moneyrewise.R
 import com.developer.yunay.moneyrewise.ui.components.MessageToast
@@ -59,14 +67,25 @@ fun GoalsScreen(
     onAddGoal: () -> Unit,
     onOpenGoal: (Long) -> Unit = {},
     viewModel: GoalsViewModel = viewModel(),
+    moneyViewModel: MoneyViewModel = viewModel(),
 ) {
+    val money by moneyViewModel.uiState.collectAsStateWithLifecycle()
+    val plans = money.overview?.goals.orEmpty().associateBy { it.goal.id }
+    val safetyName = stringResource(R.string.safety_name)
+    val safetyTarget = MoneyViewModel.safetyFundTarget(money)
+    val hasSafety = money.overview?.goals?.any { it.setting.isSafetyFund } == true
     val goals by viewModel.goals.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val addingTo by viewModel.addingTo.collectAsStateWithLifecycle()
     ErrorToast(error, viewModel::errorShown)
     MessageToast(message, viewModel::messageShown)
-    GoalsContent(goals, onTabSelected, onAddGoal, onOpenGoal, addingTo = addingTo, onAddMoney = viewModel::addMoney)
+    GoalsContent(
+        goals, onTabSelected, onAddGoal, onOpenGoal, addingTo = addingTo, onAddMoney = viewModel::addMoney, plans = plans,
+        safetyCard = if (money.overview != null && !hasSafety && safetyTarget != null) ({
+            SafetyFundCard(safetyTarget, busy = money.isSaving, onCreate = { moneyViewModel.createSafetyFund(safetyName) })
+        }) else null,
+    )
 }
 
 /** What the Goals screen draws for a list of [goals]; used by the screen and its previews. */
@@ -80,6 +99,10 @@ fun GoalsContent(
     addingTo: Long? = null,
     /** (goal, amount, onDone): adds money to the goal, then onDone closes the dialog. */
     onAddMoney: (Goal, Long, () -> Unit) -> Unit = { _, _, _ -> },
+    /** The goal planner's view of each goal, by id (status line, priority). */
+    plans: Map<Long, GoalPlan> = emptyMap(),
+    /** "Start a safety fund" while the user has none. */
+    safetyCard: (@Composable () -> Unit)? = null,
 ) {
     // The goal the "Add money" dialog is open for; kept by id so a refreshed list still finds it
     var addMoneyFor by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -91,8 +114,11 @@ fun GoalsContent(
     ) {
         CenteredHeader(stringResource(R.string.goals_title), stringResource(R.string.goals_subtitle))
         Spacer(Modifier.height(2.dp))
+        safetyCard?.invoke()
         if (goals.isEmpty()) Text(stringResource(R.string.goals_empty), fontSize = 14.sp, color = TextSecondary)
-        goals.forEach { g -> GoalCard(g, onClick = { onOpenGoal(g.id) }, onAddMoney = { addMoneyFor = g.id }) }
+        // The safety fund first, then by priority
+        goals.sortedBy { g -> plans[g.id]?.let { if (it.setting.isSafetyFund) 0 else it.setting.priority } ?: 2 }
+            .forEach { g -> GoalCard(g, plans[g.id], onClick = { onOpenGoal(g.id) }, onAddMoney = { addMoneyFor = g.id }) }
     }
 
     goals.firstOrNull { it.id == addMoneyFor }?.let { g ->
@@ -108,7 +134,7 @@ fun GoalsContent(
 }
 
 @Composable
-private fun GoalCard(goal: Goal, onClick: () -> Unit, onAddMoney: () -> Unit) {
+private fun GoalCard(goal: Goal, plan: GoalPlan?, onClick: () -> Unit, onAddMoney: () -> Unit) {
     var started by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { started = true }
     val progress by animateFloatAsState(if (started) goal.progress else 0f, tween(800), label = "goal")
@@ -122,6 +148,12 @@ private fun GoalCard(goal: Goal, onClick: () -> Unit, onAddMoney: () -> Unit) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(goal.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                if (plan != null) {
+                    Text(
+                        if (plan.setting.isSafetyFund) stringResource(R.string.safety_badge) else stringResource(R.string.priority_line, stringResource(priorityLabel(plan.setting.priority))),
+                        fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (plan.setting.isSafetyFund) SuccessGreen else TextSecondary,
+                    )
+                }
                 Text(stringResource(R.string.goal_progress, goal.saved.toRupees(), goal.target.toRupees()), fontSize = 15.sp, color = TextSecondary)
             }
             Text("${(goal.progress * 100).toInt()}%", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = AccentOrange)
@@ -140,9 +172,27 @@ private fun GoalCard(goal: Goal, onClick: () -> Unit, onAddMoney: () -> Unit) {
                 .clip(RoundedCornerShape(4.dp))
         )
         Spacer(Modifier.height(6.dp))
+        if (plan != null) {
+            Text(goalStatusText(plan), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = goalStatusColor(plan.status))
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = onAddMoney, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
                 Text(stringResource(R.string.goal_add_money), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
+            }
+        }
+    }
+}
+
+/** "Start a safety fund": three months of essential costs, the first thing the goal planner fills. */
+@Composable
+private fun SafetyFundCard(target: Long, busy: Boolean, onCreate: () -> Unit) {
+    AppCard(Modifier.fillMaxWidth(), cornerRadius = 18.dp, containerColor = SuccessContainer, borderColor = androidx.compose.ui.graphics.Color(0xFFBBF7D0)) {
+        Text(stringResource(R.string.safety_card_title), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color(0xFF166534))
+        Spacer(Modifier.height(6.dp))
+        Text(stringResource(R.string.safety_card_text, target.toRupees()), fontSize = 13.sp, lineHeight = 18.sp, color = androidx.compose.ui.graphics.Color(0xFF166534))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = onCreate, enabled = !busy) {
+                Text(stringResource(R.string.safety_card_action), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = SuccessGreen)
             }
         }
     }

@@ -134,4 +134,30 @@ interface ApiService {
 
     @POST("notifications/read-all")
     suspend fun markAllNotificationsRead(): ApiEnvelope<Any?>
+
+    // My money: balances, income sources, investments, loans and goal priority
+    @GET("money")
+    suspend fun money(): ApiEnvelope<MoneyDto>
+
+    /** Replaces the list of accounts with what each holds now: {accounts: [{id?, name, kind, balance}]}. */
+    @PUT("money/accounts")
+    suspend fun saveAccounts(@Body body: Map<String, @JvmSuppressWildcards Any>): ApiEnvelope<AccountsDto>
+
+    /** {cushion}: the least cash to keep; null for the app's default. */
+    @PUT("money/settings")
+    suspend fun saveMoneySettings(@Body body: Map<String, @JvmSuppressWildcards Any?>): ApiEnvelope<Any?>
+
+    /** [kind] is "income-sources", "investments" or "loans". */
+    @POST("{kind}")
+    suspend fun addWealthItem(@Path("kind") kind: String, @Body body: Map<String, @JvmSuppressWildcards Any>): ApiEnvelope<Any?>
+
+    @PUT("{kind}/{id}")
+    suspend fun updateWealthItem(@Path("kind") kind: String, @Path("id") id: Long, @Body body: Map<String, @JvmSuppressWildcards Any>): ApiEnvelope<Any?>
+
+    @DELETE("{kind}/{id}")
+    suspend fun deleteWealthItem(@Path("kind") kind: String, @Path("id") id: Long): ApiEnvelope<Any?>
+
+    /** {priority?: 1 high | 2 medium | 3 low, is_safety_fund?: bool} */
+    @PUT("goals/{id}/settings")
+    suspend fun saveGoalSettings(@Path("id") goalId: Long, @Body body: Map<String, @JvmSuppressWildcards Any>): ApiEnvelope<GoalSettingDto>
 }

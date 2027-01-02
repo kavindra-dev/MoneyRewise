@@ -79,6 +79,10 @@ data class SummaryDto(
     val savings: Double = 0.0,
     @SerializedName("save_grow_spending") val saveGrowSpending: Double = 0.0,
     @SerializedName("goal_savings") val goalSavings: Double = 0.0,
+    /** Paid bills and loan EMIs (already inside essentials) and SIP/RD instalments (inside savings). */
+    @SerializedName("bills_paid") val billsPaid: Double = 0.0,
+    @SerializedName("emi_paid") val emiPaid: Double = 0.0,
+    @SerializedName("sip_paid") val sipPaid: Double = 0.0,
     val available: Double = 0.0,
     @SerializedName("on_track") val onTrack: Boolean = true,
     @SerializedName("status_text") val statusText: String = "",
@@ -280,4 +284,78 @@ data class NotificationDto(
     val body: String? = null,
     @SerializedName("is_read") val isRead: Boolean = false,
     @SerializedName("created_at") val createdAt: String? = null,
+)
+
+// ---- My money (GET /money) ------------------------------------------------------------------
+
+data class MoneyDto(
+    val today: String = "",
+    @SerializedName("balance_source") val balanceSource: String = "plan",
+    @SerializedName("balance_day") val balanceDay: String = "",
+    @SerializedName("opening_balance") val openingBalance: Double = 0.0,
+    val cushion: Double? = null,
+    @SerializedName("since_anchor") val sinceAnchor: SinceAnchorDto = SinceAnchorDto(),
+    val salary: Double = 0.0,
+    @SerializedName("salary_day") val salaryDay: Int = 1,
+    val accounts: List<AccountDto> = emptyList(),
+    @SerializedName("income_sources") val incomeSources: List<IncomeSourceDto> = emptyList(),
+    val investments: List<InvestmentDto> = emptyList(),
+    val loans: List<LoanDto> = emptyList(),
+    @SerializedName("goal_settings") val goalSettings: List<GoalSettingDto> = emptyList(),
+    @SerializedName("goal_pace") val goalPace: List<GoalPaceDto> = emptyList(),
+)
+
+data class SinceAnchorDto(
+    val spent: Double = 0.0,
+    @SerializedName("goal_saved") val goalSaved: Double = 0.0,
+    @SerializedName("bills_paid") val billsPaid: Double = 0.0,
+)
+
+data class AccountDto(val id: Long = 0, val name: String = "", val kind: String = "bank", val balance: Double = 0.0)
+
+data class AccountsDto(val accounts: List<AccountDto> = emptyList())
+
+data class IncomeSourceDto(
+    val id: Long = 0,
+    val name: String = "",
+    val kind: String = "salary",
+    val amount: Double = 0.0,
+    @SerializedName("day_of_month") val dayOfMonth: Int = 1,
+    val active: Boolean = true,
+)
+
+data class InvestmentDto(
+    val id: Long = 0,
+    val name: String = "",
+    val kind: String = "other",
+    val invested: Double = 0.0,
+    @SerializedName("current_value") val currentValue: Double = 0.0,
+    @SerializedName("monthly_amount") val monthlyAmount: Double = 0.0,
+    @SerializedName("debit_day") val debitDay: Int? = null,
+    @SerializedName("maturity_date") val maturityDate: String? = null,
+    /** UTC "2027-01-18 09:30:00": when the value was last entered. */
+    @SerializedName("updated_at") val updatedAt: String = "",
+)
+
+data class LoanDto(
+    val id: Long = 0,
+    val name: String = "",
+    val kind: String = "other",
+    val outstanding: Double = 0.0,
+    val emi: Double = 0.0,
+    @SerializedName("emi_day") val emiDay: Int = 5,
+    @SerializedName("interest_rate") val interestRate: Double? = null,
+    @SerializedName("months_left") val monthsLeft: Int? = null,
+    @SerializedName("updated_at") val updatedAt: String = "",
+)
+
+data class GoalSettingDto(
+    @SerializedName("goal_id") val goalId: Long = 0,
+    val priority: Int = 2,
+    @SerializedName("is_safety_fund") val isSafetyFund: Boolean = false,
+)
+
+data class GoalPaceDto(
+    @SerializedName("goal_id") val goalId: Long = 0,
+    @SerializedName("last_90_days") val last90Days: Double = 0.0,
 )

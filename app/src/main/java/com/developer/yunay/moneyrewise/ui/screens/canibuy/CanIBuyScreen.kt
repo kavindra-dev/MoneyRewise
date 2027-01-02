@@ -1,5 +1,7 @@
 package com.developer.yunay.moneyrewise.ui.screens.canibuy
 
+import com.developer.yunay.moneyrewise.util.parseAmount
+
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Alignment
@@ -51,10 +53,15 @@ import com.developer.yunay.moneyrewise.util.toRupees
 
 /** Figma "13 Can I Buy" (input) and "13 Can I Buy2" (result). */
 @Composable
-fun CanIBuyScreen(onBack: () -> Unit, viewModel: CanIBuyViewModel = viewModel()) {
+fun CanIBuyScreen(onBack: () -> Unit, viewModel: CanIBuyViewModel = viewModel(), moneyViewModel: com.developer.yunay.moneyrewise.ui.screens.money.MoneyViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val money by moneyViewModel.uiState.collectAsStateWithLifecycle()
     ErrorToast(state.error, viewModel::errorShown)
-    CanIBuyContent(state, viewModel::onItemName, viewModel::onItemCost, viewModel::check, onBack)
+    // What the purchase does to this month's goal saving, from the money overview
+    val impact = money.overview?.takeIf { state.result != null }?.let {
+        com.developer.yunay.moneyrewise.data.money.MoneyEngine.purchaseImpact(state.itemCost.parseAmount(), it)
+    }
+    CanIBuyContent(state, viewModel::onItemName, viewModel::onItemCost, viewModel::check, onBack, impact)
 }
 
 /** What the Can I Buy screen draws for a given [state]; used by the screen and its previews. */
@@ -65,6 +72,7 @@ fun CanIBuyContent(
     onItemCost: (String) -> Unit,
     onCheck: () -> Unit,
     onBack: () -> Unit,
+    impact: com.developer.yunay.moneyrewise.data.money.PurchaseImpact? = null,
 ) {
     FormScreenLayout(
         horizontalPadding = 20.dp,
@@ -113,6 +121,22 @@ fun CanIBuyContent(
                         Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = color)
                         Spacer(Modifier.height(8.dp))
                         Text(message, fontSize = 13.sp, color = TextPrimary)
+                    }
+                    if (impact != null) {
+                        AppCard(Modifier.fillMaxWidth(), cornerRadius = 18.dp) {
+                            Text(stringResource(R.string.impact_title), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                when {
+                                    impact.fromGoals <= 0 -> stringResource(R.string.impact_free, impact.fromFree.toRupees())
+                                    impact.delayedGoal != null && impact.delayMonths > 0 -> androidx.compose.ui.res.pluralStringResource(
+                                        R.plurals.impact_delay, impact.delayMonths, impact.fromGoals.toRupees(), impact.delayedGoal, impact.delayMonths,
+                                    )
+                                    else -> stringResource(R.string.impact_from_savings, impact.fromGoals.toRupees())
+                                },
+                                fontSize = 13.sp, lineHeight = 18.sp, color = if (impact.fromGoals > 0) InsightImpact else TextPrimary,
+                            )
+                        }
                     }
                 }
             }

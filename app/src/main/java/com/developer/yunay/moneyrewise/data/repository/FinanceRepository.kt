@@ -25,6 +25,21 @@ import com.developer.yunay.moneyrewise.data.remote.SalaryChangeDto
 import com.developer.yunay.moneyrewise.data.remote.SaveExtraDto
 import com.developer.yunay.moneyrewise.data.remote.SendOtpDto
 import com.developer.yunay.moneyrewise.data.remote.UserDto
+import com.developer.yunay.moneyrewise.data.money.BillDue
+import com.developer.yunay.moneyrewise.data.money.GoalInput
+import com.developer.yunay.moneyrewise.data.money.GoalSetting
+import com.developer.yunay.moneyrewise.data.money.IncomeSource
+import com.developer.yunay.moneyrewise.data.money.Investment
+import com.developer.yunay.moneyrewise.data.money.Loan
+import com.developer.yunay.moneyrewise.data.money.MoneyAccount
+import com.developer.yunay.moneyrewise.data.money.MoneyData
+import com.developer.yunay.moneyrewise.data.money.MoneyEngine
+import com.developer.yunay.moneyrewise.data.money.MoneyOverview
+import com.developer.yunay.moneyrewise.data.money.PlanInput
+import com.developer.yunay.moneyrewise.data.money.RepeatSpend
+import com.developer.yunay.moneyrewise.data.money.WealthKind
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,6 +70,18 @@ object FinanceRepository {
     private val _categories = MutableStateFlow<List<SpendCategory>>(emptyList())
     val categories: StateFlow<List<SpendCategory>> = _categories.asStateFlow()
 
+    /** The month the Spending tab shows; null = this month (the list in [categories]). */
+    private val _spendingMonth = MutableStateFlow<java.time.YearMonth?>(null)
+    val spendingMonth: StateFlow<java.time.YearMonth?> = _spendingMonth.asStateFlow()
+    private val _pastCategories = MutableStateFlow<List<SpendCategory>>(emptyList())
+
+    /** What the Spending tab and its detail screens list: this month's spends, or those of the month picked. */
+    val shownCategories: Flow<List<SpendCategory>> =
+        combine(_spendingMonth, _categories, _pastCategories) { month, now, past -> if (month == null) now else past }
+
+    /** Every spend we have in memory (this month and the month being looked at), for detail and edit screens. */
+    fun knownSpends(): Sequence<Spend> = (_categories.value + _pastCategories.value).asSequence().flatMap { it.spends }
+
     private val _bills = MutableStateFlow<List<Bill>>(emptyList())
     val bills: StateFlow<List<Bill>> = _bills.asStateFlow()
 
@@ -72,6 +99,8 @@ object FinanceRepository {
     /** Contribution history per goal id, loaded when a goal's detail screen opens. */
     private val _goalContributions = MutableStateFlow<Map<Long, List<GoalContribution>>>(emptyMap())
     val goalContributions: StateFlow<Map<Long, List<GoalContribution>>> = _goalContributions.asStateFlow()
+
+    private val _money = MutableStateFlow<MoneyData?>(null)
 
     private val _notifications = MutableStateFlow<List<AppNotification>>(emptyList())
     val notifications: StateFlow<List<AppNotification>> = _notifications.asStateFlow()
@@ -147,6 +176,7 @@ object FinanceRepository {
             "existing_debt" to setup.existingDebt,
         )
         _setup.value = ApiClient.call { savePlan(body) }.toSetup()
+        runCatching { refreshMoney() }
     }
 
     // ---- Home (08) / Spending (09) -----------------------------------------------------------
@@ -164,6 +194,8 @@ object FinanceRepository {
             savings = h.summary.savings.rupees(),
             saveGrowSpending = h.summary.saveGrowSpending.rupees(),
             goalSavings = h.summary.goalSavings.rupees(),
+            autoEssentials = (h.summary.billsPaid + h.summary.emiPaid).rupees(),
+            autoSavings = h.summary.sipPaid.rupees(),
             availableThisMonth = h.summary.available.rupees(),
             insight = h.insight?.let {
                 HomeInsight(it.categoryId, it.title, it.message, it.impactText, it.actionText, it.suggestedLimit.rupees())
@@ -174,13 +206,33 @@ object FinanceRepository {
         if (h.firstName != null) _profile.update { it.copy(firstName = h.firstName) }
     }
 
-    /** Category totals (GET /spending) plus the spends inside each one (GET /expenses), for this month. */
+    /** This month's category totals and spends; also reloads the other month the Spending tab may be showing. */
     suspend fun refreshSpending() = coroutineScope {
-        val totals = async { ApiClient.call { spending() } }
-        val list = async { ApiClient.call { expenses() } }
+        val past = _spendingMonth.value
+        val other = past?.let { async { runCatching { loadCategories(it) }.getOrNull() } }
+        _categories.value = loadCategories(null)
+        other?.await()?.let { if (_spendingMonth.value == past) _pastCategories.value = it }
+    }
+
+    /** Shows [month] on the Spending tab (null or this month = back to this month). */
+    suspend fun showSpendingMonth(month: java.time.YearMonth?) {
+        val m = month?.takeIf { it != java.time.YearMonth.now() }
+        if (m != null) _pastCategories.value = loadCategories(m)
+        _spendingMonth.value = m
+    }
+
+    /**
+     * Category totals (GET /spending) plus the spends inside each one (GET /expenses) for [month] (null = this month).
+     * Only categories with spends in that month are listed: a one-off spend from last month doesn't carry over,
+     * a repeating one shows again once its day comes and the server adds it.
+     */
+    private suspend fun loadCategories(month: java.time.YearMonth?): List<SpendCategory> = coroutineScope {
+        val key = month?.toString()
+        val totals = async { ApiClient.call { spending(key) } }
+        val list = async { ApiClient.call { expenses(key) } }
         val s = totals.await()
         val byCategory = list.await().items.groupBy { it.categoryId }
-        _categories.value = s.categories.map { c ->
+        s.categories.filter { it.amount > 0 || byCategory[it.categoryId].orEmpty().isNotEmpty() }.map { c ->
             val trend = when (c.trend) {
                 "up" -> SpendTrend.UP
                 "down" -> SpendTrend.DOWN
@@ -194,7 +246,7 @@ object FinanceRepository {
                 categoryId = c.categoryId,
                 trendLabel = c.trendLabel,
                 spends = byCategory[c.categoryId].orEmpty().map { e ->
-                    Spend(apiDateToShort(e.spentOn), e.spendFor, e.amount.rupees(), e.id, e.note.orEmpty(), apiDateToLong(e.spentOn), apiDateToDisplay(e.spentOn))
+                    Spend(apiDateToShort(e.spentOn), e.spendFor, e.amount.rupees(), e.id, e.note.orEmpty(), apiDateToLong(e.spentOn), apiDateToDisplay(e.spentOn), c.categoryId, e.spentOn)
                 },
             )
         }
@@ -223,6 +275,7 @@ object FinanceRepository {
         ApiClient.call { deleteExpense(id) }
         // Drop it at once so lists don't show it while the refresh runs
         _categories.update { cats -> cats.map { c -> c.copy(spends = c.spends.filterNot { it.id == id }) } }
+        _pastCategories.update { cats -> cats.map { c -> c.copy(spends = c.spends.filterNot { it.id == id }) } }
         refreshAfterMoneyChange()
     }
 
@@ -239,9 +292,31 @@ object FinanceRepository {
         refreshAfterMoneyChange()
     }
 
+    /**
+     * "Repeat every month" on Edit spending: starts repeating an already-logged spend from its next monthly date
+     * after today, so no month is added twice or back-filled.
+     */
+    suspend fun startRepeatingSpend(spend: Spend, startDate: java.time.LocalDate) {
+        ApiClient.call {
+            val body = mutableMapOf<String, Any>(
+                "spend_for" to spend.spendFor, "amount" to spend.amount, "category_id" to spend.categoryId,
+                "start_date" to startDate.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")),
+            )
+            if (spend.note.isNotBlank()) body["note"] = spend.note
+            addRecurring(body)
+        }
+        runCatching { refreshRecurring() }
+    }
+
+    /** Keeps a repeating spend's future months in step with an edited spend. */
+    suspend fun updateRecurringSpend(id: Long, spendFor: String, amount: Long, note: String) {
+        ApiClient.call { updateRecurring(id, mapOf("spend_for" to spendFor, "amount" to amount, "note" to note)) }
+        runCatching { refreshRecurring() }
+    }
+
     suspend fun refreshRecurring() {
         _recurring.value = ApiClient.call { recurring() }.items.map {
-            RecurringSpend(it.id, it.spendFor, it.amount.rupees(), it.dayOfMonth, apiDateToLong(it.nextDate), it.active, it.categoryName.orEmpty())
+            RecurringSpend(it.id, it.spendFor, it.amount.rupees(), it.dayOfMonth, apiDateToLong(it.nextDate), it.active, it.categoryName.orEmpty(), it.nextDate)
         }
     }
 
@@ -294,7 +369,7 @@ object FinanceRepository {
     suspend fun refreshBills() {
         val b = ApiClient.call { bills() }
         _bills.value = b.items.map {
-            Bill(it.dueLabel.ifBlank { it.dueDate }, it.name, it.amount.rupees(), it.id, apiDateToLong(it.dueDate), it.recurrence == "monthly", it.isOverdue)
+            Bill(it.dueLabel.ifBlank { it.dueDate }, it.name, it.amount.rupees(), it.id, apiDateToLong(it.dueDate), it.recurrence == "monthly", it.isOverdue, it.dueDate)
         }
         _billsBeforeSalary.value = b.totalBeforeNextSalary.rupees()
     }
@@ -312,6 +387,7 @@ object FinanceRepository {
         _bills.update { list -> list.filterNot { it.id == id } }
         runCatching { refreshBills() }
         runCatching { refreshHome() }
+        runCatching { refreshMoney() }
     }
 
     // ---- Goals (11) --------------------------------------------------------------------------
@@ -322,6 +398,7 @@ object FinanceRepository {
             Goal(
                 it.name, it.savedAmount.rupees(), it.targetAmount.rupees(), it.endDate?.let(::apiDateToDisplay).orEmpty(), it.id,
                 note = it.note.orEmpty(), longEndDate = it.endDate?.let(::apiDateToLong).orEmpty(), goalType = it.goalType,
+                endIso = it.endDate.orEmpty(),
             )
         }
     }
@@ -368,6 +445,7 @@ object FinanceRepository {
         runCatching { refreshHome() }
         // Reaching the target posts a "Goal reached" notification
         runCatching { refreshNotifications() }
+        runCatching { refreshMoney() }
     }
 
     /** Removes a contribution from the history; the goal's saved total goes down by its amount. */
@@ -397,6 +475,154 @@ object FinanceRepository {
     suspend fun saveExtra(monthlyAmount: Long, months: Int = 12): SaveExtraDto =
         ApiClient.call { saveExtra(mapOf("monthly_amount" to monthlyAmount, "months" to months)) }
 
+    // ---- My money: cash, income, investments, loans, forecast --------------------------------
+
+    /** Reloads GET /money (balances, income sources, investments, loans, goal priorities). */
+    suspend fun refreshMoney() {
+        val m = ApiClient.call { money() }
+        val today = isoDate(m.today) ?: LocalDate.now()
+        _money.value = MoneyData(
+            today = today,
+            balanceSource = m.balanceSource,
+            balanceDay = isoDate(m.balanceDay) ?: today,
+            openingBalance = m.openingBalance.rupees(),
+            cushion = m.cushion?.rupees(),
+            spentSince = m.sinceAnchor.spent.rupees(),
+            goalSavedSince = m.sinceAnchor.goalSaved.rupees(),
+            billsPaidSince = m.sinceAnchor.billsPaid.rupees(),
+            salary = m.salary.rupees(),
+            salaryDay = m.salaryDay,
+            accounts = m.accounts.map { MoneyAccount(it.id, it.name, it.kind, it.balance.rupees()) },
+            incomes = m.incomeSources.map { IncomeSource(it.id, it.name, it.kind, it.amount.rupees(), it.dayOfMonth, it.active) },
+            investments = m.investments.map {
+                Investment(it.id, it.name, it.kind, it.invested.rupees(), it.currentValue.rupees(), it.monthlyAmount.rupees(),
+                    it.debitDay, it.maturityDate?.let(::isoDate), isoDate(it.updatedAt.take(10)) ?: today)
+            },
+            loans = m.loans.map {
+                Loan(it.id, it.name, it.kind, it.outstanding.rupees(), it.emi.rupees(), it.emiDay, it.interestRate, it.monthsLeft,
+                    isoDate(it.updatedAt.take(10)) ?: today)
+            },
+            goalSettings = m.goalSettings.associate { it.goalId to GoalSetting(it.priority, it.isSafetyFund) },
+            goalPace90 = m.goalPace.associate { it.goalId to it.last90Days.rupees() },
+        )
+    }
+
+    /** Loads everything the money overview is worked out from, in parallel; a part that fails keeps its last value. */
+    suspend fun refreshOverview() = coroutineScope {
+        val money = async { runCatching { refreshMoney() } }
+        listOf(
+            async { runCatching { refreshHome() } },
+            async { runCatching { refreshBills() } },
+            async { runCatching { refreshRecurring() } },
+            async { runCatching { refreshGoals() } },
+            async { if (_setup.value == FinancialSetup()) runCatching { loadPlan() } },
+        ).forEach { it.await() }
+        // If GET /money can't be reached, work the figures out from the financial plan instead,
+        // so Home and the money screens still show something. Only with no plan either is it an error.
+        money.await().onFailure { error ->
+            if (_money.value == null) {
+                val fallback = planOnlyMoney() ?: throw error
+                _money.value = fallback
+            }
+        }
+        Unit
+    }
+
+    /** Money details built from the financial plan alone: its balance as cash today, its salary on the 1st. */
+    private fun planOnlyMoney(): MoneyData? {
+        val setup = _setup.value
+        if (setup == FinancialSetup()) return null
+        val today = LocalDate.now()
+        return MoneyData(
+            today = today, balanceSource = "plan", balanceDay = today, openingBalance = setup.currentBalance,
+            cushion = null, spentSince = 0, goalSavedSince = 0, billsPaidSince = 0,
+            salary = setup.monthlySalary, salaryDay = 1,
+        )
+    }
+
+    /**
+     * Cash now, the 30-day forecast, safe to spend, money circle, goal plans, net worth and money score,
+     * worked out again whenever any of their data changes. Null until GET /money has loaded.
+     */
+    val overview: Flow<MoneyOverview?> = combine(_money, _setup, _home, _bills, _recurring, _goals) { a ->
+        @Suppress("UNCHECKED_CAST")
+        val money = a[0] as MoneyData? ?: return@combine null
+        val setup = a[1] as FinancialSetup
+        val home = a[2] as HomeSummary
+        val bills = a[3] as List<Bill>
+        val repeats = (a[4] as List<RecurringSpend>?).orEmpty()
+        val goals = a[5] as List<Goal>
+        MoneyEngine.overview(
+            data = money,
+            plan = PlanInput(
+                essentialsTarget = setup.essentialTarget, bufferTarget = setup.bufferTarget, saveTarget = setup.saveGrowTarget,
+                existingSavings = setup.existingSavings, existingDebt = setup.existingDebt,
+                // Only what was logged as spends sets the everyday pace; bills, EMIs and SIPs are counted by the engine itself
+                spentThisMonth = maxOf(0L, home.essentials - home.autoEssentials) + home.spending,
+                savedThisMonth = maxOf(0L, home.savings - home.autoSavings), goalSavedThisMonth = home.goalSavings,
+            ),
+            bills = bills.mapNotNull { b -> isoDate(b.dueIso)?.let { BillDue(b.name, b.amount, it, b.monthly) } },
+            repeats = repeats.filter { it.active }.mapNotNull { r -> isoDate(r.nextIso)?.let { RepeatSpend(r.spendFor, r.amount, r.dayOfMonth, it) } },
+            goals = goals.map { GoalInput(it.id, it.name, it.saved, it.target, isoDate(it.endIso)) },
+            today = LocalDate.now(),
+        )
+    }
+
+    val money: StateFlow<MoneyData?> get() = _money.asStateFlow()
+
+    /** Saves what each account holds right now; the forecast counts from this moment. */
+    suspend fun saveAccounts(accounts: List<MoneyAccount>) {
+        val list = accounts.map { a ->
+            buildMap<String, Any> {
+                if (a.id > 0) put("id", a.id)
+                put("name", a.name)
+                put("kind", a.kind)
+                put("balance", a.balance)
+            }
+        }
+        ApiClient.call { saveAccounts(mapOf("accounts" to list)) }
+        refreshMoney()
+        runCatching { loadPlan() }
+    }
+
+    /** @param cushion null for the default (10% of income). */
+    suspend fun saveCushion(cushion: Long?) {
+        ApiClient.call { saveMoneySettings(mapOf("cushion" to cushion)) }
+        refreshMoney()
+    }
+
+    /** Adds ([id] 0) or changes an income source, investment or loan. */
+    suspend fun saveWealthItem(kind: WealthKind, id: Long, body: Map<String, Any>) {
+        ApiClient.call { if (id > 0) updateWealthItem(kind.path, id, body) else addWealthItem(kind.path, body) }
+        refreshMoney()
+        // Income sources change the plan's monthly income, which Home shows
+        if (kind == WealthKind.Income) runCatching { loadPlan() }
+        // EMIs and SIP instalments count in the Home totals, income sets the plan
+        runCatching { refreshHome() }
+    }
+
+    suspend fun deleteWealthItem(kind: WealthKind, id: Long) {
+        ApiClient.call { deleteWealthItem(kind.path, id) }
+        refreshMoney()
+        if (kind == WealthKind.Income) runCatching { loadPlan() }
+        // EMIs and SIP instalments count in the Home totals, income sets the plan
+        runCatching { refreshHome() }
+    }
+
+    suspend fun setGoalPriority(goalId: Long, priority: Int) {
+        ApiClient.call { saveGoalSettings(goalId, mapOf("priority" to priority)) }
+        refreshMoney()
+    }
+
+    /** Adds the "Safety fund" goal: [months] of essential costs, built up over 12 months. */
+    suspend fun createSafetyFund(name: String, target: Long) {
+        val end = LocalDate.now().plusMonths(12).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+        val g = ApiClient.call { addGoal(mapOf("name" to name, "target_amount" to target, "end_date" to end, "goal_type" to GoalType.Saving.apiValue)) }
+        ApiClient.call { saveGoalSettings(g.id, mapOf("is_safety_fund" to true, "priority" to 1)) }
+        refreshGoals()
+        refreshMoney()
+    }
+
     // ---- Notifications -----------------------------------------------------------------------
 
     suspend fun refreshNotifications() {
@@ -421,6 +647,7 @@ object FinanceRepository {
             async { runCatching { refreshHome() } },
             async { runCatching { refreshSpending() } },
             async { runCatching { refreshNotifications() } },
+            async { runCatching { refreshMoney() } },
         )
         jobs.forEach { it.await() }
     }
@@ -447,6 +674,7 @@ object FinanceRepository {
         _recurring.value = null
         _goalContributions.value = emptyMap()
         _notifications.value = emptyList()
+        _money.value = null
     }
 
     private fun PlanDto.toSetup() = FinancialSetup(
@@ -491,6 +719,9 @@ internal fun apiDateToShort(value: String): String = runCatching {
 internal fun apiDateToLong(value: String): String = runCatching {
     LocalDate.parse(value).format(DateTimeFormatter.ofPattern("d MMM, yyyy", Locale.getDefault()))
 }.getOrDefault(value)
+
+/** "2027-01-18" -> a date, or null when blank or not a date. */
+internal fun isoDate(value: String?): LocalDate? = value?.takeIf { it.length >= 10 }?.let { runCatching { LocalDate.parse(it.take(10)) }.getOrNull() }
 
 /** "2026-12-25" -> "25/12/2026" */
 internal fun apiDateToDisplay(value: String): String = runCatching {

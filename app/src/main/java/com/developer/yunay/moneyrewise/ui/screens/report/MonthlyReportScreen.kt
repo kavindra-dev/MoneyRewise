@@ -76,7 +76,9 @@ data class ReportUiState(
 }
 
 /** Monthly report for the month in the route ("report?month=2026-12"), or this month. */
-class MonthlyReportViewModel(
+// @JvmOverloads adds the (SavedStateHandle) constructor viewModel()'s default factory needs;
+// without it opening the report crashed the app ("Cannot create an instance of MonthlyReportViewModel").
+class MonthlyReportViewModel @JvmOverloads constructor(
     savedState: SavedStateHandle,
     private val repository: FinanceRepository = FinanceRepository,
 ) : ViewModel() {

@@ -9,7 +9,21 @@ import com.developer.yunay.moneyrewise.ui.preview.PhonePreview
 import com.developer.yunay.moneyrewise.ui.theme.TrendNormal
 import com.developer.yunay.moneyrewise.ui.theme.TrendDown
 import com.developer.yunay.moneyrewise.ui.theme.TrendUp
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.developer.yunay.moneyrewise.data.model.RecurringSpend
+import com.developer.yunay.moneyrewise.ui.theme.InsightAction
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -47,11 +61,86 @@ fun SpendingScreen(
     onAddSpend: () -> Unit,
     onOpenCategory: (Long) -> Unit,
     onOpenSpend: (Long) -> Unit = {},
+    onOpenForecast: () -> Unit = {},
+    onOpenRecurring: () -> Unit = {},
     viewModel: SpendingViewModel = viewModel(),
+    moneyViewModel: com.developer.yunay.moneyrewise.ui.screens.money.MoneyViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val money by moneyViewModel.uiState.collectAsStateWithLifecycle()
     ErrorToast(state.error, viewModel::errorShown)
-    SpendingContent(state, onTabSelected, onAddSpend, onOpenCategory, onOpenSpend)
+    // Before spending more: how much is safe today, worked out from cash, bills and goals
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        moneyViewModel.refresh()
+        onPauseOrDispose { }
+    }
+    SpendingContent(
+        state, onTabSelected, onAddSpend, onOpenCategory, onOpenSpend,
+        // Safe to spend is about today, so only with this month's list
+        safeCard = money.overview?.takeIf { state.isThisMonth }?.let { o ->
+            { com.developer.yunay.moneyrewise.ui.screens.money.SafeToSpendCard(o.safe, onClick = onOpenForecast) }
+        },
+        onPreviousMonth = viewModel::previousMonth,
+        onNextMonth = viewModel::nextMonth,
+        onThisMonth = viewModel::thisMonth,
+        onOpenRecurring = onOpenRecurring,
+    )
+}
+
+private fun monthLabel(month: YearMonth): String =
+    month.format(DateTimeFormatter.ofPattern("LLLL yyyy", Locale.getDefault())).replaceFirstChar { it.titlecase(Locale.getDefault()) }
+
+/** "‹ January 2027 ›": picks the month the list shows; "This month" jumps back when another month is shown. */
+@Composable
+private fun MonthFilter(state: SpendingUiState, onPrevious: () -> Unit, onNext: () -> Unit, onThisMonth: () -> Unit) {
+    AppCard(Modifier.fillMaxWidth(), cornerRadius = 16.dp, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            MonthArrow("‹", stringResource(R.string.spending_month_previous), enabled = state.canGoBack, onClick = onPrevious)
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(monthLabel(state.month), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                if (!state.isThisMonth) {
+                    Text(
+                        stringResource(R.string.spending_back_to_this_month), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                        color = InsightAction,
+                        modifier = Modifier.clickable(role = Role.Button, onClick = onThisMonth).padding(vertical = 2.dp),
+                    )
+                }
+            }
+            MonthArrow("›", stringResource(R.string.spending_month_next), enabled = !state.isThisMonth, onClick = onNext)
+        }
+    }
+}
+
+@Composable
+private fun MonthArrow(symbol: String, description: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.size(44.dp).clip(CircleShape)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(symbol, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = if (enabled) TextPrimary else TextSecondary.copy(alpha = 0.35f))
+    }
+}
+
+/** Repeating spends still to come this month: they are added to the list on their day. */
+@Composable
+private fun RepeatsLaterCard(repeats: List<RecurringSpend>, onOpen: () -> Unit) {
+    AppCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), onClick = onOpen) {
+        Text(stringResource(R.string.spending_repeats_title), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Spacer(Modifier.height(8.dp))
+        repeats.forEach { r ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(r.spendFor, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(r.nextDate, fontSize = 12.sp, color = TextSecondary)
+                }
+                Text(r.amount.toRupees(), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(stringResource(R.string.spending_repeats_hint), fontSize = 12.sp, lineHeight = 16.sp, color = TextSecondary)
+    }
 }
 
 /** What the Spending screen draws for a given [state]; used by the screen and its previews. */
@@ -62,6 +151,12 @@ fun SpendingContent(
     onAddSpend: () -> Unit,
     onOpenCategory: (Long) -> Unit = {},
     onOpenSpend: (Long) -> Unit = {},
+    /** "Safe to spend today"; null until the money overview has loaded. */
+    safeCard: (@Composable () -> Unit)? = null,
+    onPreviousMonth: () -> Unit = {},
+    onNextMonth: () -> Unit = {},
+    onThisMonth: () -> Unit = {},
+    onOpenRecurring: () -> Unit = {},
 ) {
     MainTabScaffold(
         selectedTab = BottomTab.Spending,
@@ -73,15 +168,24 @@ fun SpendingContent(
             Text(stringResource(R.string.spending_title), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
             Text(stringResource(R.string.spending_subtitle), fontSize = 15.sp, color = TextSecondary)
         }
-        Spacer(Modifier.height(4.dp))
+        MonthFilter(state, onPreviousMonth, onNextMonth, onThisMonth)
+        safeCard?.invoke()
         if (state.categories.isEmpty() && !state.isLoading) {
-            Text(stringResource(R.string.spending_empty), fontSize = 14.sp, color = TextSecondary)
+            Text(
+                if (state.isThisMonth) stringResource(R.string.spending_empty)
+                else stringResource(R.string.spending_empty_month, monthLabel(state.month)),
+                fontSize = 14.sp, color = TextSecondary,
+            )
         }
         // One spend in the category: straight to its detail; several: the category's list first
         state.categories.forEach { c ->
             SpendingRow(c, onClick = {
                 c.spends.singleOrNull()?.let { onOpenSpend(it.id) } ?: onOpenCategory(c.categoryId)
             })
+        }
+        if (state.repeatsLater.isNotEmpty()) {
+            Spacer(Modifier.height(4.dp))
+            RepeatsLaterCard(state.repeatsLater, onOpenRecurring)
         }
     }
 }

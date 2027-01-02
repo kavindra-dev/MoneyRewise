@@ -105,6 +105,7 @@ fun ItemDetailScreen(source: DetailSource, id: Long, onBack: () -> Unit, onEdit:
         onEdit = onEdit,
         onDelete = if (source == DetailSource.Spending) ({ confirmDelete = true }) else null,
         isPaying = state.isDeleting,
+        goalPlan = if (source == DetailSource.Goal) ({ open -> com.developer.yunay.moneyrewise.ui.screens.goals.GoalPlanCard(goalId = id, onAddMoney = open) }) else null,
         onMarkPaid = if (source == DetailSource.Bill) ({
             viewModel.payBill {
                 Toast.makeText(context, context.getString(R.string.bill_paid_done), Toast.LENGTH_SHORT).show()
@@ -170,15 +171,18 @@ fun ItemDetailContent(
     /** Bills: "Mark as paid" at the bottom; null hides it. */
     onMarkPaid: (() -> Unit)? = null,
     isPaying: Boolean = false,
+    /** Goals only: the goal planner card; it is given a way to open "Add money" with an amount filled in. */
+    goalPlan: (@Composable (openAddMoney: (Long) -> Unit) -> Unit)? = null,
 ) {
     var addMoneyOpen by remember { mutableStateOf(false) }
+    var addMoneyPrefill by remember { mutableStateOf(0L) }
     // The contribution the "Remove?" confirmation is open for
     var toRemove by remember { mutableStateOf<GoalContribution?>(null) }
     val goal = item?.goal
     FormScreenLayout(
         spacing = 0.dp,
         bottomAction = when {
-            goal != null -> ({ PrimaryButton(text = stringResource(R.string.add_money), onClick = { addMoneyOpen = true }) })
+            goal != null -> ({ PrimaryButton(text = stringResource(R.string.add_money), onClick = { addMoneyPrefill = 0; addMoneyOpen = true }) })
             item != null && onMarkPaid != null -> ({
                 PrimaryButton(text = stringResource(if (isPaying) R.string.bill_marking_paid else R.string.bill_mark_paid), enabled = !isPaying, onClick = onMarkPaid)
             })
@@ -225,6 +229,10 @@ fun ItemDetailContent(
         if (goal != null) {
             Spacer(Modifier.height(8.dp))
             GoalSavingsCard(goal)
+            goalPlan?.let {
+                Spacer(Modifier.height(8.dp))
+                it { amount -> addMoneyPrefill = amount; addMoneyOpen = true }
+            }
             Spacer(Modifier.height(8.dp))
             ContributionHistoryCard(goal, onRemove = { toRemove = it })
         }
@@ -244,6 +252,7 @@ fun ItemDetailContent(
             isBusy = isAddingMoney,
             onDismiss = { if (!isAddingMoney) addMoneyOpen = false },
             onConfirm = { amount -> onAddMoney(amount) { addMoneyOpen = false } },
+            initialAmount = addMoneyPrefill,
         )
     }
 

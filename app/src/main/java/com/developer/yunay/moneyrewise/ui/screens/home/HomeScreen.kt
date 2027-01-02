@@ -57,6 +57,7 @@ import com.developer.yunay.moneyrewise.ui.theme.TextPrimary
 import com.developer.yunay.moneyrewise.ui.theme.TextSecondary
 import com.developer.yunay.moneyrewise.ui.theme.WarningContainer
 import com.developer.yunay.moneyrewise.util.toRupees
+import com.developer.yunay.moneyrewise.ui.screens.money.MoneyViewModel
 
 /** Figma "08 Home Dashboard". */
 @Composable
@@ -64,11 +65,31 @@ fun HomeScreen(
     onTabSelected: (BottomTab) -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenSpending: () -> Unit,
+    onOpenForecast: () -> Unit = {},
+    onOpenScore: () -> Unit = {},
+    onOpenMyMoney: () -> Unit = {},
     viewModel: HomeViewModel = viewModel(),
+    moneyViewModel: MoneyViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val money by moneyViewModel.uiState.collectAsStateWithLifecycle()
     ErrorToast(state.error ?: state.message?.asString(), viewModel::errorShown)
-    HomeContent(state, onTabSelected, onOpenNotifications, onOpenSpending, onApplyLimit = viewModel::applySuggestedLimit)
+    // Coming back to Home (after a spend, a goal saving …) works the figures out again
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        moneyViewModel.refresh()
+        onPauseOrDispose { }
+    }
+    HomeContent(
+        state, onTabSelected, onOpenNotifications, onOpenSpending, onApplyLimit = viewModel::applySuggestedLimit,
+        moneyCards = money.overview?.let { o ->
+            {
+                HomeMoneyCards(
+                    o, onOpenForecast = onOpenForecast, onOpenScore = onOpenScore, onOpenMyMoney = onOpenMyMoney,
+                    onOpenGoals = { onTabSelected(BottomTab.Goals) },
+                )
+            }
+        },
+    )
 }
 
 /** What the Home screen draws for a given [state]; used by the screen and its previews. */
@@ -79,6 +100,8 @@ fun HomeContent(
     onOpenNotifications: () -> Unit,
     onOpenSpending: () -> Unit,
     onApplyLimit: () -> Unit,
+    /** Safe to spend, heads-up, money circle, score and net worth; null until GET /money has loaded. */
+    moneyCards: (@Composable () -> Unit)? = null,
 ) {
     MainTabScaffold(selectedTab = BottomTab.Home, onTabSelected = onTabSelected, spacing = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -92,6 +115,8 @@ fun HomeContent(
         if (state.status.isNotBlank()) {
             Text(stringResource(if (state.onTrack) R.string.home_status_on_track else R.string.home_status_off_track), fontSize = 15.sp, color = if (state.onTrack) TextSecondary else AccentOrange)
         }
+        moneyCards?.invoke()
+        if (moneyCards != null) Text(stringResource(R.string.home_this_month), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
 
         // Summary card: donut + legend + available amount
         AppCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {

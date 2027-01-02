@@ -49,6 +49,9 @@ data class Spend(
     val longDate: String = date,
     /** "24/12/2026", to prefill the Edit form. */
     val formDate: String = "",
+    val categoryId: Long = 0,
+    /** "2026-12-24" */
+    val isoDate: String = "",
 )
 
 /** An option of the dropdown at the top of an "Add new …" screen; [apiValue] is what the API stores. */
@@ -81,6 +84,8 @@ data class Bill(
     /** True for a bill that comes back every month. */
     val monthly: Boolean = false,
     val isOverdue: Boolean = false,
+    /** "2027-01-10", for the cash forecast. */
+    val dueIso: String = "",
 )
 
 /** A spend added automatically every month ("Repeat every month"). */
@@ -93,6 +98,8 @@ data class RecurringSpend(
     val nextDate: String,
     val active: Boolean,
     val category: String = "",
+    /** "2027-01-05", for the cash forecast. */
+    val nextIso: String = "",
 )
 
 data class Goal(
@@ -106,6 +113,8 @@ data class Goal(
     val longEndDate: String = "",
     /** The API's goal_type ("saving", "investment", "new_goal"), or null. */
     val goalType: String? = null,
+    /** "2027-03-31", or blank. */
+    val endIso: String = "",
 ) {
     val progress: Float get() = if (target == 0L) 0f else (saved.toFloat() / target).coerceIn(0f, 1f)
 }
@@ -142,6 +151,10 @@ data class HomeSummary(
     val savings: Long = 0,
     val saveGrowSpending: Long = 0,
     val goalSavings: Long = 0,
+    /** Inside [essentials]: bills paid and loan EMIs this month, which weren't logged as spends. */
+    val autoEssentials: Long = 0,
+    /** Inside [savings]: SIP/RD instalments this month. */
+    val autoSavings: Long = 0,
     val availableThisMonth: Long = 0,
     val insight: HomeInsight? = null,
     val upcomingBillsTotal: Long = 0,

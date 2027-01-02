@@ -52,6 +52,9 @@ import kotlinx.coroutines.launch
 
 enum class ProfileItem(@StringRes val title: Int) {
     PersonalInfo(R.string.profile_personal_info),
+    MyMoney(R.string.mymoney_title),
+    Forecast(R.string.forecast_title),
+    MoneyScore(R.string.score_title),
     FinancialPlan(R.string.profile_financial_plan),
     UpcomingBills(R.string.profile_bills),
     MonthlyReport(R.string.report_title),
