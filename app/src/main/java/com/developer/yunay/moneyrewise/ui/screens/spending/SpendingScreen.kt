@@ -87,18 +87,23 @@ fun SpendingScreen(
     )
 }
 
-private fun monthLabel(month: YearMonth): String =
+internal fun monthLabel(month: YearMonth): String =
     month.format(DateTimeFormatter.ofPattern("LLLL yyyy", Locale.getDefault())).replaceFirstChar { it.titlecase(Locale.getDefault()) }
 
 /** "‹ January 2027 ›": picks the month the list shows; "This month" jumps back when another month is shown. */
 @Composable
-private fun MonthFilter(state: SpendingUiState, onPrevious: () -> Unit, onNext: () -> Unit, onThisMonth: () -> Unit) {
+private fun MonthFilter(state: SpendingUiState, onPrevious: () -> Unit, onNext: () -> Unit, onThisMonth: () -> Unit) =
+    MonthFilter(state.month, state.canGoBack, state.isThisMonth, onPrevious, onNext, onThisMonth)
+
+/** "‹ January 2027 ›" for any screen that shows one month at a time (Spending, Goals). */
+@Composable
+internal fun MonthFilter(month: YearMonth, canGoBack: Boolean, isThisMonth: Boolean, onPrevious: () -> Unit, onNext: () -> Unit, onThisMonth: () -> Unit) {
     AppCard(Modifier.fillMaxWidth(), cornerRadius = 16.dp, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            MonthArrow("‹", stringResource(R.string.spending_month_previous), enabled = state.canGoBack, onClick = onPrevious)
+            MonthArrow("‹", stringResource(R.string.spending_month_previous), enabled = canGoBack, onClick = onPrevious)
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(monthLabel(state.month), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                if (!state.isThisMonth) {
+                Text(monthLabel(month), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                if (!isThisMonth) {
                     Text(
                         stringResource(R.string.spending_back_to_this_month), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                         color = InsightAction,
@@ -106,7 +111,7 @@ private fun MonthFilter(state: SpendingUiState, onPrevious: () -> Unit, onNext: 
                     )
                 }
             }
-            MonthArrow("›", stringResource(R.string.spending_month_next), enabled = !state.isThisMonth, onClick = onNext)
+            MonthArrow("›", stringResource(R.string.spending_month_next), enabled = !isThisMonth, onClick = onNext)
         }
     }
 }

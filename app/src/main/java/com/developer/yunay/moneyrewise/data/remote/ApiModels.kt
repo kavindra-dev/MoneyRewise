@@ -42,6 +42,8 @@ data class UserDto(
     @SerializedName("date_of_birth") val dateOfBirth: String? = null,
     /** "personal_details", "financial_plan" or "home": the screen to open after sign-in. */
     @SerializedName("next_step") val nextStep: String = "home",
+    /** True while the user has suspended their account: it is view-only until they enable it again. */
+    val suspended: Boolean = false,
 )
 
 // ---- Plan (06 40-30-30, 07 Recommended Setup) ------------------------------------------------

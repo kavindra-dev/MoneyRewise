@@ -9,6 +9,13 @@ import com.google.gson.Gson
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -47,6 +54,18 @@ object ApiClient {
     private val _sessionExpired = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val sessionExpired: SharedFlow<Unit> = _sessionExpired.asSharedFlow()
 
+    /** The signed-in account is suspended: the app is view-only (no add, edit or delete) until it is enabled again. */
+    private val _suspended = MutableStateFlow(false)
+    val suspended: StateFlow<Boolean> = _suspended.asStateFlow()
+    fun setSuspended(value: Boolean) { _suspended.value = value }
+
+    /** Requests a suspended account may still send: sign-in/out, notifications, enable and delete. */
+    internal fun allowedWhileSuspended(method: String, path: String): Boolean {
+        val p = path.substringAfter("/api/", path).trim('/')
+        return method == "GET" || p.startsWith("auth/") || p.startsWith("notifications") ||
+            p == "profile/suspend" || p == "profile/reactivate" || (method == "DELETE" && p == "profile")
+    }
+
     val api: ApiService
         get() = service ?: error("ApiClient.init(context) was not called — check MoneyRewiseApp in AndroidManifest.xml")
 
@@ -65,7 +84,17 @@ object ApiClient {
             val req = chain.request().newBuilder().header("Accept", "application/json")
                 .header("Accept-Language", Locale.getDefault().toLanguageTag())
             token?.let { req.header("Authorization", "Bearer $it") }
+            val original = chain.request()
+            // Suspended: stop changes on the phone with the same answer the server would give
+            if (_suspended.value && !allowedWhileSuspended(original.method, original.url.encodedPath)) {
+                return@Interceptor Response.Builder().request(original).protocol(Protocol.HTTP_1_1).code(423)
+                    .message("Locked")
+                    .body(gson.toJson(mapOf("success" to false, "message" to text(R.string.account_suspended_blocked)))
+                        .toResponseBody("application/json".toMediaType()))
+                    .build()
+            }
             val res = chain.proceed(req.build())
+            if (res.code == 423) _suspended.value = true
             if (res.code == 401 && token != null) {
                 token = null
                 _sessionExpired.tryEmit(Unit)

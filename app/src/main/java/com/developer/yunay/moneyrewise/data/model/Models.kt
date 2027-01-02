@@ -125,6 +125,8 @@ data class GoalContribution(
     val amount: Long,
     /** "29 Dec, 2026" */
     val date: String,
+    /** "2026-12-29", for grouping by month. */
+    val isoDate: String = "",
 )
 
 data class AppNotification(val id: Int, val message: String, val isRead: Boolean = true)

@@ -1,5 +1,7 @@
 package com.developer.yunay.moneyrewise.ui.components
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -124,6 +126,9 @@ fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 /** 75dp navy round "+" button (Spending, Goals, Upcoming Bills). */
 @Composable
 fun AddFab(onClick: () -> Unit, modifier: Modifier = Modifier, contentDescription: String = stringResource(R.string.action_add)) {
+    // A suspended account is view-only, so there is nothing to add
+    val suspended by com.developer.yunay.moneyrewise.data.remote.ApiClient.suspended.collectAsState()
+    if (suspended) return
     FloatingActionButton(
         onClick = onClick,
         shape = CircleShape,

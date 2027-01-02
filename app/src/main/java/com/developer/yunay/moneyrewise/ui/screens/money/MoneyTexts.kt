@@ -50,6 +50,17 @@ fun SliceKind.label(): Int = when (this) {
     SliceKind.UNASSIGNED -> R.string.slice_unassigned
 }
 
+/** One line on what a slice of the money circle is made of. */
+@StringRes
+fun SliceKind.explain(): Int = when (this) {
+    SliceKind.MUST_PAY -> R.string.slice_must_pay_explain
+    SliceKind.EVERYDAY -> R.string.slice_everyday_explain
+    SliceKind.SAFETY -> R.string.slice_safety_explain
+    SliceKind.GOALS -> R.string.slice_goals_explain
+    SliceKind.INVESTING -> R.string.slice_investing_explain
+    SliceKind.UNASSIGNED -> R.string.slice_unassigned_explain
+}
+
 /** "Salary", "Rent · Bill", "Index fund · SIP" */
 @Composable
 fun eventLabel(e: ForecastEvent): String {

@@ -47,10 +47,14 @@ fun PersonalDetailsScreen(
     onContinue: () -> Unit,
     onBack: (() -> Unit)? = null,
     isEditing: Boolean = false,
+    /** After the account is deleted (only reachable from Profile). */
+    onAccountDeleted: () -> Unit = {},
     viewModel: PersonalDetailsViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     ErrorToast(state.error, viewModel::errorShown)
+    com.developer.yunay.moneyrewise.ui.components.MessageToast(state.message, viewModel::messageShown)
+    androidx.compose.runtime.LaunchedEffect(state.deleted) { if (state.deleted) onAccountDeleted() }
     PersonalDetailsContent(
         state = state,
         isEditing = isEditing,
@@ -61,6 +65,9 @@ fun PersonalDetailsScreen(
         onDateOfBirth = viewModel::onDateOfBirth,
         onSave = { viewModel.save(onContinue) },
         onBack = onBack,
+        onSuspend = viewModel::suspendAccount,
+        onReactivate = viewModel::reactivateAccount,
+        onDelete = viewModel::deleteAccount,
     )
 }
 
@@ -76,20 +83,45 @@ fun PersonalDetailsContent(
     onDateOfBirth: (String) -> Unit,
     onSave: () -> Unit,
     onBack: (() -> Unit)?,
+    onSuspend: () -> Unit = {},
+    onReactivate: () -> Unit = {},
+    onDelete: () -> Unit = {},
 ) {
     var genderMenu by remember { mutableStateOf(false) }
     var datePicker by remember { mutableStateOf(false) }
+    // Which warning is open: "suspend" or "delete"
+    var confirm by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
 
     FormScreenLayout(
         bottomAction = {
-            PrimaryButton(
-                text = stringResource(if (isEditing) R.string.action_save else R.string.action_continue),
-                enabled = state.isValid && !state.isBusy,
-                onClick = onSave
-            )
+            androidx.compose.foundation.layout.Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                PrimaryButton(
+                    text = stringResource(if (state.isBusy) R.string.saving else if (isEditing) R.string.action_save else R.string.action_continue),
+                    enabled = if (isEditing) state.canSaveEdit else state.isValid && !state.isBusy,
+                    onClick = onSave
+                )
+                // Suspend / enable and delete: only when opened from Profile > Personal information
+                if (isEditing) {
+                    Spacer(Modifier.height(6.dp))
+                    androidx.compose.material3.TextButton(
+                        onClick = { if (state.suspended) onReactivate() else confirm = "suspend" },
+                        enabled = !state.accountBusy,
+                    ) {
+                        Text(
+                            stringResource(if (state.suspended) R.string.account_enable else R.string.account_suspend),
+                            fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                            color = if (state.suspended) com.developer.yunay.moneyrewise.ui.theme.SuccessGreen else com.developer.yunay.moneyrewise.ui.theme.PrimaryNavy,
+                        )
+                    }
+                    androidx.compose.material3.TextButton(onClick = { confirm = "delete" }, enabled = !state.accountBusy) {
+                        Text(stringResource(R.string.account_delete), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = com.developer.yunay.moneyrewise.ui.theme.DangerRed)
+                    }
+                }
+            }
         }
     ) {
         if (onBack != null) BackButton(onClick = onBack)
+        if (isEditing && state.suspended) com.developer.yunay.moneyrewise.ui.components.SuspendedBanner()
         Text(stringResource(R.string.personal_title), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Text(stringResource(R.string.personal_subtitle), fontSize = 15.sp, color = TextSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(16.dp))
@@ -118,6 +150,32 @@ fun PersonalDetailsContent(
             placeholder = stringResource(R.string.date_of_birth_placeholder),
             style = FieldStyle.Compact,
             onClick = { datePicker = true },
+        )
+    }
+
+    confirm?.let { kind ->
+        val deleting = kind == "delete"
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirm = null },
+            containerColor = com.developer.yunay.moneyrewise.ui.theme.SurfaceWhite,
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+            title = {
+                Text(stringResource(if (deleting) R.string.account_delete_title else R.string.account_suspend_title), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            },
+            text = {
+                Text(stringResource(if (deleting) R.string.account_delete_message else R.string.account_suspend_message), fontSize = 14.sp, lineHeight = 20.sp, color = TextSecondary)
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { confirm = null; if (deleting) onDelete() else onSuspend() }) {
+                    Text(
+                        stringResource(if (deleting) R.string.account_delete_confirm else R.string.account_suspend_confirm), fontWeight = FontWeight.Bold,
+                        color = if (deleting) com.developer.yunay.moneyrewise.ui.theme.DangerRed else com.developer.yunay.moneyrewise.ui.theme.PrimaryNavy,
+                    )
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.action_cancel), color = TextSecondary) }
+            },
         )
     }
 

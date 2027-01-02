@@ -144,6 +144,20 @@ object FinanceRepository {
         clearCache()
     }
 
+    // ---- Account: suspend, enable, delete (Profile > Personal information) ------------------
+
+    /** The account becomes view-only until [reactivateAccount]. */
+    suspend fun suspendAccount() = applyUser(ApiClient.call { suspendAccount() })
+
+    suspend fun reactivateAccount() = applyUser(ApiClient.call { reactivateAccount() })
+
+    /** Deletes the account and all its data on the server, then clears the session on the phone. */
+    suspend fun deleteAccount() {
+        ApiClient.call { deleteAccount(mapOf("confirm" to "DELETE")) }
+        ApiClient.token = null
+        clearCache()
+    }
+
     // ---- Profile (05) ------------------------------------------------------------------------
 
     suspend fun saveProfile(firstName: String, lastName: String, gender: String, dateOfBirth: String) {
@@ -430,10 +444,15 @@ object FinanceRepository {
         runCatching { refreshHome() }
     }
 
+    /** Loads every goal's contribution history at once, for the Goals month filter; a goal that fails is skipped. */
+    suspend fun refreshAllGoalContributions() = kotlinx.coroutines.coroutineScope {
+        _goals.value.map { g -> async { runCatching { refreshGoalContributions(g.id) } } }.forEach { it.await() }
+    }
+
     /** Loads [goalId]'s contribution history (GET /goals/{id}). */
     suspend fun refreshGoalContributions(goalId: Long) {
         val g = ApiClient.call { goal(goalId) }
-        val list = g.contributions.orEmpty().map { GoalContribution(it.id, it.amount.rupees(), apiDateToLong(it.contributedOn)) }
+        val list = g.contributions.orEmpty().map { GoalContribution(it.id, it.amount.rupees(), apiDateToLong(it.contributedOn), it.contributedOn) }
         _goalContributions.update { it + (goalId to list) }
     }
 
@@ -652,7 +671,7 @@ object FinanceRepository {
         jobs.forEach { it.await() }
     }
 
-    private fun applyUser(u: UserDto) = _profile.update {
+    private fun applyUser(u: UserDto) = ApiClient.setSuspended(u.suspended).let { _ -> _profile.update {
         it.copy(
             phoneCountryCode = u.countryCode,
             phoneNumber = u.mobile.formatMobile(),
@@ -661,9 +680,10 @@ object FinanceRepository {
             gender = genderFromApi(u.gender),
             dateOfBirth = u.dateOfBirth?.let(::apiDateToDisplay).orEmpty(),
         )
-    }
+    } }
 
     private fun clearCache() {
+        ApiClient.setSuspended(false)
         _profile.value = UserProfile()
         _setup.value = FinancialSetup()
         _home.value = HomeSummary()

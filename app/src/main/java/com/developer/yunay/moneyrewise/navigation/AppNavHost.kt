@@ -360,6 +360,9 @@ fun AppNavHost(modifier: Modifier = Modifier, navController: NavHostController =
                 isEditing = true,
                 onBack = { navController.back() },
                 onContinue = { navController.back() },
+                onAccountDeleted = {
+                    navController.navigate(Routes.WELCOME) { popUpTo(navController.graph.id) { inclusive = true } }
+                },
             )
         }
     }

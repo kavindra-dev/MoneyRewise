@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -80,6 +81,7 @@ fun ProfileScreen(
         onTabSelected = onTabSelected,
         onItem = onItem,
         onSignOut = viewModel::signOut,
+        onEnable = viewModel::reactivate,
     )
 }
 
@@ -89,6 +91,7 @@ private fun ProfileContent(
     onTabSelected: (BottomTab) -> Unit,
     onItem: (ProfileItem) -> Boolean,
     onSignOut: () -> Unit,
+    onEnable: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -96,6 +99,15 @@ private fun ProfileContent(
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     MainTabScaffold(selectedTab = BottomTab.Profile, onTabSelected = onTabSelected, horizontalPadding = 28.dp, spacing = 16.dp) {
         CenteredHeader(stringResource(R.string.profile_title), stringResource(R.string.profile_subtitle))
+        // The tab scaffold already shows the suspended banner; here it gets an "Enable account" button
+        val suspended by com.developer.yunay.moneyrewise.data.remote.ApiClient.suspended.collectAsState()
+        if (suspended) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                TextButton(onClick = onEnable) {
+                    Text(stringResource(R.string.account_enable), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = com.developer.yunay.moneyrewise.ui.theme.SuccessGreen)
+                }
+            }
+        }
         Spacer(Modifier.height(10.dp))
         ProfileItem.entries.forEach { item ->
             val title = stringResource(item.title)

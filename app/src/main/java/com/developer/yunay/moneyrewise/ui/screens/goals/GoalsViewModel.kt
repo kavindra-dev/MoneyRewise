@@ -1,5 +1,11 @@
 package com.developer.yunay.moneyrewise.ui.screens.goals
 
+import com.developer.yunay.moneyrewise.data.model.GoalContribution
+import com.developer.yunay.moneyrewise.data.repository.isoDate
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
+import java.time.YearMonth
+
 import com.developer.yunay.moneyrewise.R
 import com.developer.yunay.moneyrewise.util.UiText
 import com.developer.yunay.moneyrewise.util.uiText
@@ -23,11 +29,30 @@ class GoalsViewModel(private val repository: FinanceRepository = FinanceReposito
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
+    /** The month the list shows: this month, or an earlier one picked with the month filter. */
+    private val _month = MutableStateFlow(YearMonth.now())
+    private val _loadingHistory = MutableStateFlow(false)
+
+    val monthState: StateFlow<GoalsMonthState> =
+        combine(repository.goals, repository.goalContributions, _month, _loadingHistory) { g, c, m, l ->
+            GoalsMonthState(month = m, goals = goalsForMonth(g, c, m), isLoading = l)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GoalsMonthState())
+
     init {
         viewModelScope.launch {
             try { repository.refreshGoals() } catch (e: Exception) { _error.value = e.message }
+            loadHistory()
         }
     }
+
+    private suspend fun loadHistory() {
+        _loadingHistory.value = true
+        try { repository.refreshAllGoalContributions() } finally { _loadingHistory.value = false }
+    }
+
+    fun previousMonth() { if (monthState.value.canGoBack) _month.update { it.minusMonths(1) } }
+    fun nextMonth() { if (!monthState.value.isThisMonth) _month.update { it.plusMonths(1) } }
+    fun thisMonth() { _month.value = YearMonth.now() }
 
     fun errorShown() { _error.value = null }
 
@@ -56,4 +81,37 @@ class GoalsViewModel(private val repository: FinanceRepository = FinanceReposito
             _addingTo.value = null
         }
     }
+}
+
+/** One goal as it stood in a month: [saved] is the total at the end of that month (today for this month). */
+data class MonthGoal(val goal: Goal, val addedInMonth: Long)
+
+data class GoalsMonthState(
+    val month: YearMonth = YearMonth.now(),
+    val goals: List<MonthGoal> = emptyList(),
+    val isLoading: Boolean = false,
+) {
+    val isThisMonth: Boolean get() = month >= YearMonth.now()
+    /** Up to two years back, like the Spending filter. */
+    val canGoBack: Boolean get() = month > YearMonth.now().minusMonths(24)
+}
+
+/**
+ * Goals for [month] from their contribution history.
+ * - This month: every goal, with its saved total today and what was added this month.
+ * - An earlier month: only goals that had money added by the end of that month; the saved total is today's
+ *   less everything added after that month.
+ */
+internal fun goalsForMonth(
+    goals: List<Goal>,
+    contributions: Map<Long, List<GoalContribution>>,
+    month: YearMonth,
+    today: YearMonth = YearMonth.now(),
+): List<MonthGoal> = goals.mapNotNull { g ->
+    val history = contributions[g.id].orEmpty().mapNotNull { c -> isoDate(c.isoDate)?.let { YearMonth.from(it) to c.amount } }
+    val added = history.filter { it.first == month }.sumOf { it.second }
+    if (month >= today) return@mapNotNull MonthGoal(g, added)
+    if (history.none { it.first <= month }) return@mapNotNull null
+    val later = history.filter { it.first > month }.sumOf { it.second }
+    MonthGoal(g.copy(saved = (g.saved - later).coerceAtLeast(0)), added)
 }

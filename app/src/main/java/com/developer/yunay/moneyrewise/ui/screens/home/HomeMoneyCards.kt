@@ -28,6 +28,12 @@ import com.developer.yunay.moneyrewise.ui.screens.money.HeadsUpCard
 import com.developer.yunay.moneyrewise.ui.screens.money.SafeToSpendCard
 import com.developer.yunay.moneyrewise.ui.screens.money.color
 import com.developer.yunay.moneyrewise.ui.screens.money.label
+import com.developer.yunay.moneyrewise.ui.screens.money.explain
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.withStyle
 import com.developer.yunay.moneyrewise.ui.theme.DangerRed
 import com.developer.yunay.moneyrewise.ui.theme.InsightAction
 import com.developer.yunay.moneyrewise.ui.theme.TextPrimary
@@ -108,5 +114,28 @@ private fun MoneyCircleCard(o: MoneyOverview, onOpenGoals: () -> Unit) {
             },
             fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, color = if (free < 0) DangerRed else InsightAction,
         )
+        // "What do these mean?": one line per slice shown, so labels like "Left over" explain themselves
+        var explain by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+        Text(
+            stringResource(if (explain) R.string.circle_explain_hide else R.string.circle_explain_show),
+            fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextPrimary,
+            modifier = Modifier.padding(top = 6.dp)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button) { explain = !explain }
+                .padding(vertical = 6.dp),
+        )
+        androidx.compose.animation.AnimatedVisibility(visible = explain) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                SliceKind.entries.filter { k -> (c.slices[k] ?: 0) != 0L || k == SliceKind.UNASSIGNED }.forEach { k ->
+                    Text(
+                        androidx.compose.ui.text.buildAnnotatedString {
+                            withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = TextPrimary)) { append(stringResource(k.label())) }
+                            append(": ")
+                            append(stringResource(k.explain()))
+                        },
+                        fontSize = 12.sp, lineHeight = 17.sp, color = TextSecondary,
+                    )
+                }
+            }
+        }
     }
 }

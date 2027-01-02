@@ -149,8 +149,16 @@ private data class VerdictCopy(val title: String, val message: String, val color
 @Composable
 private fun verdictCopy(r: PurchaseResult) = when (r.verdict) {
     PurchaseVerdict.GO_AHEAD -> VerdictCopy(stringResource(R.string.verdict_go), stringResource(R.string.verdict_go_message, r.upcomingBills.toRupees()), SafeGreen, SuccessContainer)
-    PurchaseVerdict.WAIT -> VerdictCopy(stringResource(R.string.verdict_wait), stringResource(R.string.verdict_wait_message, r.upcomingBills.toRupees()), WaitAmber, WarningContainer)
-    PurchaseVerdict.NOT_NOW -> VerdictCopy(stringResource(R.string.verdict_not_now), stringResource(R.string.verdict_not_now_message), InsightImpact, DangerContainer)
+    PurchaseVerdict.WAIT -> VerdictCopy(
+        stringResource(R.string.verdict_wait),
+        if (r.onPhone) stringResource(R.string.verdict_wait_goals_message) else stringResource(R.string.verdict_wait_message, r.upcomingBills.toRupees()),
+        WaitAmber, WarningContainer,
+    )
+    PurchaseVerdict.NOT_NOW -> VerdictCopy(
+        stringResource(R.string.verdict_not_now),
+        if (r.onPhone) stringResource(R.string.verdict_not_now_commitments_message, r.upcomingBills.toRupees()) else stringResource(R.string.verdict_not_now_message),
+        InsightImpact, DangerContainer,
+    )
 }
 
 @PhonePreview

@@ -3,6 +3,7 @@ package com.developer.yunay.moneyrewise.data.remote
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.HTTP
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -31,6 +32,17 @@ interface ApiService {
     // 05 Personal Details
     @PUT("profile")
     suspend fun updateProfile(@Body body: Map<String, String>): ApiEnvelope<UserDto>
+
+    /** Makes the account view-only until [reactivateAccount]. */
+    @POST("profile/suspend")
+    suspend fun suspendAccount(): ApiEnvelope<UserDto>
+
+    @POST("profile/reactivate")
+    suspend fun reactivateAccount(): ApiEnvelope<UserDto>
+
+    /** Permanently deletes the account and all its data: {confirm: "DELETE"}. */
+    @HTTP(method = "DELETE", path = "profile", hasBody = true)
+    suspend fun deleteAccount(@Body body: Map<String, String>): ApiEnvelope<Any?>
 
     // 06 Plan / 07 Recommended Setup / Profile > Financial plan
     @GET("plan")

@@ -22,6 +22,11 @@ class ProfileViewModel(private val repository: FinanceRepository = FinanceReposi
     private val _state = MutableStateFlow(ProfileUiState())
     val state: StateFlow<ProfileUiState> = _state.asStateFlow()
 
+    /** "Enable account" on the suspended card. */
+    fun reactivate() {
+        viewModelScope.launch { runCatching { repository.reactivateAccount() } }
+    }
+
     fun signOut() {
         if (_state.value.isSigningOut) return
         _state.value = ProfileUiState(isSigningOut = true)

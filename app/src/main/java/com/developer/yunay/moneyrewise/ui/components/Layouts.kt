@@ -1,5 +1,13 @@
 package com.developer.yunay.moneyrewise.ui.components
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.developer.yunay.moneyrewise.R
+import com.developer.yunay.moneyrewise.ui.theme.TextPrimary
+import com.developer.yunay.moneyrewise.ui.theme.TextSecondary
 import androidx.compose.material3.Text
 import com.developer.yunay.moneyrewise.ui.preview.PreviewTheme
 import com.developer.yunay.moneyrewise.ui.preview.PhonePreview
@@ -90,6 +98,8 @@ fun MainTabScaffold(
                 .padding(PaddingValues(horizontal = horizontalPadding, vertical = 24.dp)),
             verticalArrangement = Arrangement.spacedBy(spacing),
         ) {
+            val suspended by com.developer.yunay.moneyrewise.data.remote.ApiClient.suspended.collectAsState()
+            if (suspended) SuspendedBanner(onClick = { onTabSelected(BottomTab.Profile) })
             content()
             Spacer(Modifier.height(if (floatingAction != null) 72.dp else 0.dp))
         }
@@ -102,6 +112,19 @@ private fun FormScreenLayoutPreview() = PreviewTheme {
     FormScreenLayout(bottomAction = { PrimaryButton(text = "Save", onClick = {}) }) {
         ScreenHeader(title = "Form screen", subtitle = "Scrollable content with a button pinned to the bottom.", onBack = {})
         LabeledTextField(label = "Field", value = "Value", onValueChange = {})
+    }
+}
+
+/** "Your account is suspended": shown on every tab while the account is view-only; tapping opens Profile. */
+@Composable
+fun SuspendedBanner(onClick: (() -> Unit)? = null) {
+    AppCard(
+        Modifier.fillMaxWidth(), cornerRadius = 16.dp, containerColor = com.developer.yunay.moneyrewise.ui.theme.WarningContainer,
+        contentPadding = PaddingValues(14.dp), onClick = onClick,
+    ) {
+        Text(stringResource(R.string.account_suspended_title), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Spacer(Modifier.height(4.dp))
+        Text(stringResource(R.string.account_suspended_banner), fontSize = 13.sp, lineHeight = 18.sp, color = TextSecondary)
     }
 }
 
